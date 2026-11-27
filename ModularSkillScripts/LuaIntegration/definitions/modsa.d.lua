@@ -1050,6 +1050,10 @@ function SkillModel:IsNull() end
 ---@return ModsaInterface[]
 function SkillModel:FetchAllModsa(fast_no_copy) end
 
+--- Supposedly creates a copy skill.
+---@return SkillModel
+function SkillModel:MakeCopySkill() end
+
 ---@return integer
 ---@nodiscard
 function SkillModel:SkillID() end

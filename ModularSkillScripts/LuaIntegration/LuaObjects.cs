@@ -1562,6 +1562,9 @@ public partial class LuaSkillModel
 		return table;
 	}
 	
+	[LuaMember("MakeCopySkill")]
+	public LuaSkillModel MakeCopySkill() => new(new SkillModel(ref_skill));
+	
 	[LuaMember("SkillID")]
 	public int SkillID() => ref_skill.GetID();
 	
