@@ -182,6 +182,7 @@ public class MainClass : BasePlugin
 		
 		//ClassInjector.RegisterTypeInIl2Cpp<ModularSA.BattleUnitComparer>();
 		harmony.PatchAll(typeof(SkillScriptInitPatch));
+		SkillScriptInitPatch.PatchGateSPChangeStat(harmony);
 		// BLACK MAGIC
 		//harmony.PatchAll(typeof(BlackMagic));
 		harmony.PatchAll(typeof(StagePatches));
@@ -322,6 +323,7 @@ public class MainClass : BasePlugin
 		consequenceDict["othermodsavalue"] = new ConsequenceOtherModsaValue();
 		consequenceDict["worldposition"] = new ConsequenceSetPosition();
 		consequenceDict["gatesp"] = new ConsequenceGateSP();
+		consequenceDict["effectability"] = new ConsequenceEffectAbility();
 		// legacy consequences
 		consequenceDict["mpdmg"] = new ConsequenceMpDmg();
 		consequenceDict["buf"] = new ConsequenceBuf();
@@ -680,7 +682,7 @@ public class MainClass : BasePlugin
 	public static bool logEnabled = false; // for useless logs
 
 	public const string NAME = "ModularSkillScripts";
-	public const string VERSION = "5.3.6";
+	public const string VERSION = "5.4.0";
 	public const string AUTHOR = "GlitchGames";
 	public const string GUID = $"{AUTHOR}.{NAME}";
 
