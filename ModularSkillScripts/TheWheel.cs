@@ -324,7 +324,7 @@ public class TheWheel
 		rect.anchorMax = new Vector2(0.5f, 0);
 		rect.pivot = new Vector2(0.5f, 1.0f);
 		rect.anchoredPosition = offset;
-		rect.sizeDelta = is_desc ? new Vector2(300, 500) : new Vector2(600, 300);
+		rect.sizeDelta = is_desc ? new Vector2(300, 100) : new Vector2(600, 100);
 		
 		TextMeshProUGUI tmpText = lineObject.AddComponent<TextMeshProUGUI>();
 		line.textMesh = tmpText;
