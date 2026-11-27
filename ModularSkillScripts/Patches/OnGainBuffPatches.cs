@@ -52,7 +52,7 @@ internal class OnGainBuffPatches
 						packet.postfix_turn = turn;
 						packet.postfix_activeRound = activeRound;
 						packet.postfix_bufKeyword.ref_buf_keyword = keyword;
-						modsa.Enact(__instance, null, null, null, actevent, timing);
+						modsa.Enact(inflicter, null, null, null, actevent, timing);
 						stack = packet.postfix_stack;
 						turn = packet.postfix_turn;
 						activeRound = packet.postfix_activeRound;
@@ -94,7 +94,7 @@ internal class OnGainBuffPatches
 						packet.postfix_turn = turn;
 						packet.postfix_activeRound = activeRound;
 						packet.postfix_bufKeyword.ref_buf_keyword = keyword;
-						modsa.Enact(__instance, null, null, null, actevent, timing);
+						modsa.Enact(inflicter, null, null, null, actevent, timing);
 						stack = packet.postfix_stack;
 						turn = packet.postfix_turn;
 						activeRound = packet.postfix_activeRound;
@@ -134,7 +134,7 @@ internal class OnGainBuffPatches
 						packet.postfix_turn = turn;
 						packet.postfix_activeRound = activeRound;
 						packet.postfix_bufKeyword.ref_buf_keyword = keyword;
-						modsa.Enact(__instance, null, null, null, actevent, timing);
+						modsa.Enact(inflicter, null, null, null, actevent, timing);
 						stack = packet.postfix_stack;
 						turn = packet.postfix_turn;
 						activeRound = packet.postfix_activeRound;
