@@ -1,3 +1,4 @@
+using Il2CppSystem.Collections.Generic;
 using System;
 
 namespace ModularSkillScripts.Consequence;
@@ -10,7 +11,7 @@ public class ConsequenceChangeMotion : IModularConsequence
 		public MOTION_DETAIL Detail;
 		public int Index;
 	}
-	
+
 	public void ExecuteConsequence(ModularSA modular, string section, string circledSection, string[] circles)
 	{
 		/*MotionDetail motionDetail = new MotionDetail();
@@ -21,13 +22,32 @@ public class ConsequenceChangeMotion : IModularConsequence
 		}
 		motionDetail.Index = modular.GetNumFromParamString(circles[1]);
 		modular.modsa_motionDetail = motionDetail;*/
-		
-		MOTION_DETAIL motionDetail = modular.modsa_motionDetail;
-		if (!Enum.TryParse(circles[0], out motionDetail)) {
-			MainClass.LogModular($"Invalid motion detail: {circles[0]}", true);
-			return;
+		bool playUnit = modular.GetBoolFromParamString(circles[0]);
+		if (playUnit)
+		{
+			if (!Enum.TryParse(circles[1], out MOTION_DETAIL motion))
+			{
+				MainClass.LogModular($"Invalid motion detail: {circles[1]}", true);
+				return;
+			}
+			var targetModel = modular.GetTargetModel(circles[2]);
+			var appearance = SingletonBehavior<BattleObjectManager>.Instance.GetViewAppaearance(targetModel);
+			appearance.ChangeMotion(motion);
+
+			var view = SingletonBehavior<BattleObjectManager>.Instance.GetView(targetModel);
+			var unitviews = new List<BattleUnitView>();
+			unitviews.Add(view);
+			var viewInfo = new ViewFocusInfo(view, unitviews);
+			SingletonBehavior<BattleCamManager>.Instance.AddFocusingTarget(viewInfo);
 		}
-		
-		modular.modsa_motionDetail = motionDetail;
+		else
+		{
+			if (!Enum.TryParse(circles[0], out MOTION_DETAIL motionDetail))
+			{
+				MainClass.LogModular($"Invalid motion detail: {circles[0]}", true);  
+				return;
+			}
+			modular.modsa_motionDetail = motionDetail;
+		}
 	}
 }
