@@ -429,6 +429,41 @@ function DefType:PrintAllEnumValues() end
 ---@return boolean
 function DefType:IsEqualTo(other) end
 
+--- Can be instanced to store a MOTION_DETAIL enum.
+---@class MotionDetail
+MotionDetail = {}
+
+--- Creates a new MotionDetail instance that internally stores a MOTION_DETAIL enum by parsing a string.
+---@param s string
+---@return MotionDetail
+---@nodiscard
+function MotionDetail.CreateFromString(s) end
+
+--- Creates a new MotionDetail instance that internally stores a MOTION_DETAIL enum by casting an int.
+---@param integ integer
+---@return MotionDetail
+---@nodiscard
+function MotionDetail.CreateFromInt(integ) end
+
+--- Returns a string of the stored MOTION_DETAIL.
+---@return string
+---@nodiscard
+function MotionDetail:ToString() end
+
+--- Returns an integer of the stored MOTION_DETAIL enum value.
+---@return integer
+---@nodiscard
+function MotionDetail:ToInt() end
+
+--- Prints all in-game MOTION_DETAIL enum values to the Console.
+function MotionDetail:PrintAllEnumValues() end
+
+--- Compares this and another.
+---@param other MotionDetail
+---@return boolean
+---@nodiscard
+function MotionDetail:IsEqualTo(other) end
+
 --- 0 = "Player", 1 = "Enemy", 2 = "None".
 ---@alias UnitFaction
 ---| 0

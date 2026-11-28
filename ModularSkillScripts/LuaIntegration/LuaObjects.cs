@@ -1104,6 +1104,40 @@ public partial class LuaDefType
 }
 
 [LuaObject]
+public partial class LuaMotionDetail
+{
+	public MOTION_DETAIL ref_enum;
+	
+	[LuaMember("CreateFromString")]
+	public static LuaMotionDetail CreateFromString(string s) {
+		LuaMotionDetail new_self = new();
+		if (Enum.TryParse(s, true, out MOTION_DETAIL result)) {
+			new_self.ref_enum = result;
+		}
+		return new_self;
+	}
+	
+	[LuaMember("CreateFromInt")]
+	public static LuaMotionDetail CreateFromInt(int integ) => new LuaMotionDetail{ ref_enum = (MOTION_DETAIL)integ };
+	
+	[LuaMember("ToString")]
+	public string KeywordToString() => ref_enum.ToString();
+	
+	[LuaMember("ToInt")]
+	public int KeywordToInt() => (int)ref_enum;
+	
+	[LuaMember("PrintAllEnumValues")]
+	public void PrintAllEnumValues() {
+		foreach (string keyname in Il2CppSystem.Enum.GetNames(Il2CppType.Of<MOTION_DETAIL>())) {
+			MainClass.LogModular("DEFENSE_TYPE: " + keyname, true);
+		}
+	}
+
+	[LuaMember("IsEqualTo")]
+	public bool IsEqualTo(LuaMotionDetail other) => ref_enum == other.ref_enum;
+}
+
+[LuaObject]
 public partial class LuaPassiveModel
 {
 	public PassiveModel ref_passive = null;
