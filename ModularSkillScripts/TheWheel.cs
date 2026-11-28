@@ -227,9 +227,7 @@ public class TheWheel
 								darkcircle_image.sprite = darkcircle_sprite_dict["ActionWheelDarkCircle"];
 							}
 						}
-					} else {
-						darkcircle_image.sprite = darkcircle_sprite_dict["ActionWheelDarkCircle"];
-					}
+					} else darkcircle_image.sprite = darkcircle_sprite_dict["ActionWheelDarkCircle"];
 					
 					darkcircle_image.color = darkcircle_color;
 					darkcircle_rect.sizeDelta = new Vector2(1800, 1800) * darkcircle_scale;
