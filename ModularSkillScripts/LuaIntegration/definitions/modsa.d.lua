@@ -1358,17 +1358,6 @@ function CharAppearance:ChangeMotion(motion, forcibly, idx, isOverkill, muteSoun
 ---@class ViewFocusInfo
 ViewFocusInfo = {}
 
----@return UTransform
----@nodiscard
-function CharAppearance:FetchTransform() end
-
----@param motion MotionDetail Create one or get one from somewhere
----@param forcibly boolean Default = false
----@param idx integer Default = -1
----@param isOverkill boolean Default = false
----@param muteSound boolean Default = false
-function CharAppearance:ChangeMotion(motion, forcibly, idx, isOverkill, muteSound) end
-
 --- Internally Stores a Unity Transform object.
 ---@class UTransform
 ---@field localEuler Vec3
