@@ -1402,6 +1402,7 @@ public class ModularSA : Il2CppSystem.Object
 		state.Environment["AttributeType"] = new LuaAttributeType();
 		state.Environment["AtkType"] = new LuaAtkType();
 		state.Environment["DefType"] = new LuaDefType();
+		state.Environment["MotionDetail"] = new LuaMotionDetail();
 		state.Environment["Vec3"] = new LuaVector3(0,0,0);
 		state.Environment["Color"] = new LuaColor(1,1,1,1);
 		
