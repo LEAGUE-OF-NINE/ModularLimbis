@@ -1906,6 +1906,13 @@ public partial class LuaCharAppearance
 	public bool IsNull() => !ref_appear;
 	[LuaMember("FetchTransform")]
 	public LuaUnityTransform FetchTransform() => new(ref_appear.transform);
+
+
+	[LuaMember("ChangeMotion")]
+	public void ChangeMotion(LuaMotionDetail mot, bool forcibly, int idx, bool isOverkill, bool muteSound)
+	{
+		ref_appear.ChangeMotion(mot.ref_enum, forcibly, idx, isOverkill, null, muteSound);
+	}
 }
 
 [LuaObject]
