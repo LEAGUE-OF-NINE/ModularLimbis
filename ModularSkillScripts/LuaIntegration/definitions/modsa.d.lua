@@ -187,6 +187,9 @@ PacketOverwriteGiveBuf = {}
 ---@field out_optionList ActionWheelOption[] Options for Wheel Request.
 ---@field out_wheel_radius_scale number
 ---@field out_wheel_rotate_percentage number 0.0 = 0xTau, 1.0 = 1xTau
+---@field out_wheel_darkcircle_sprite_name string Default = ""
+---@field out_wheel_darkcircle_color Color Default = (1, 1, 1, 0.5)
+---@field out_wheel_darkcircle_scale number Default = 1
 ---@field carry_uniqueInfo table Carried over to this same script
 PacketActionWheel = {}
 
@@ -1351,3 +1354,37 @@ function Vec3.Mul(a, scalar) end
 
 --- Unlike every other Vec3 method or operation, this directly modifies the reference you're using.
 function Vec3:Normalize() end
+
+--- Internally Stores a Unity Color.
+---@class Color
+---@field r number
+---@field g number
+---@field b number
+---@field a number
+Color = {}
+
+---@param r number
+---@param g number
+---@param b number
+---@param a number
+---@return Color
+---@nodiscard
+function Color.CreateFromFloats(r, g, b, a) end
+
+---@param a Color
+---@param b Color
+---@return Color
+---@nodiscard
+function Color.Add(a, b) end
+
+---@param a Color
+---@param b Color
+---@return Color
+---@nodiscard
+function Color.Sub(a, b) end
+
+---@param a Color
+---@param scalar number
+---@return Color
+---@nodiscard
+function Color.Mul(a, scalar) end

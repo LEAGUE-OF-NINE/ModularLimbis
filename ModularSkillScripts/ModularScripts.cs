@@ -1403,6 +1403,7 @@ public class ModularSA : Il2CppSystem.Object
 		state.Environment["AtkType"] = new LuaAtkType();
 		state.Environment["DefType"] = new LuaDefType();
 		state.Environment["Vec3"] = new LuaVector3(0,0,0);
+		state.Environment["Color"] = new LuaColor(1,1,1,1);
 		
 		LuaFunctions.MergeTableToLuaState("ModularUtil", state, LuaFunctions.Instance.F_Util_table);
 		LuaFunctions.MergeTableToLuaState("BufManager", state, LuaFunctions.Instance.F_BufManager_table);

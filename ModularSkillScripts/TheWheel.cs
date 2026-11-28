@@ -54,12 +54,17 @@ public class TheWheel
 		
 		
 		public float rot_offset_percentage = 0;
+		public string darkcircle_spritename = "";
+		public Color darkcircle_color = Color.white;
+		public float darkcircle_scale = 1;
 		public int option_selected_idx = -1;
 		
 		public WheelVis ref_wheelVis = null;
 		public bool wantWheel_last = false;
 		public int options = 0;
 		public List<ActionWheelOption> option_list = new();
+
+		public static Dictionary<string, Sprite> darkcircle_sprite_dict = new();
 		
 		public void Obliterate(bool enable_instead = false)
 		{
@@ -68,6 +73,18 @@ public class TheWheel
 			option_list.Clear();
 			if (enable_instead) {
 				gameObject.SetActive(true);
+
+				if (!darkcircle_sprite_dict.ContainsKey("ActionWheelDarkCircle")) {
+					Assembly assembly = Assembly.GetExecutingAssembly();
+					Stream stream = assembly.GetManifestResourceStream("ModularSkillScripts.Resources.ActionWheelDarkCircle.png");
+					if (stream != null) {
+						byte[] data = new byte[stream.Length];
+						stream.Read(data, 0, (int)stream.Length);
+						Texture2D tex = PngDecoder.Load(data);
+						Sprite sprite =  Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+						darkcircle_sprite_dict["ActionWheelDarkCircle"] = sprite;
+					}
+				}
 			} else {
 				gameObject.SetActive(false);
 				Destroy(ref_wheelVis);
@@ -142,6 +159,9 @@ public class TheWheel
 						option_list = LuaActionWheelOption.UnpackTable(packet.out_optionList);
 						wheel_radius_scale = (float)packet.out_wheel_radius_scale;
 						rot_offset_percentage = (float)packet.out_wheel_rotate_percentage;
+						darkcircle_spritename = packet.out_wheel_darkcircle_sprite_name;
+						darkcircle_color = packet.out_wheel_darkcircle_color.ref_color;
+						darkcircle_scale = (float)packet.out_wheel_darkcircle_scale;
 						foundScript = true;
 					}
 
@@ -169,6 +189,9 @@ public class TheWheel
 								option_list = LuaActionWheelOption.UnpackTable(packet.out_optionList);
 								wheel_radius_scale = (float)packet.out_wheel_radius_scale;
 								rot_offset_percentage = (float)packet.out_wheel_rotate_percentage;
+								darkcircle_spritename = packet.out_wheel_darkcircle_sprite_name;
+								darkcircle_color = packet.out_wheel_darkcircle_color.ref_color;
+								darkcircle_scale = (float)packet.out_wheel_darkcircle_scale;
 								foundScript = true;
 							}
 						}
@@ -189,6 +212,16 @@ public class TheWheel
 						option_pos = option_pos.RotateAroundPoint(Vector2.zero, -option_rot);
 						ref_wheelVis.CreateOptionCenter(option_pos, option_skillModel, option);
 					}
+
+					Image darkcircle_image = ref_wheelVis.darkcircle_image;
+					RectTransform darkcircle_rect = ref_wheelVis.darkcircle_rect;
+					if (darkcircle_sprite_dict.TryGetValue(darkcircle_spritename, out Sprite sprite)) {
+						darkcircle_image.sprite = sprite;
+					} else {
+						darkcircle_image.sprite = darkcircle_sprite_dict["ActionWheelDarkCircle"];
+					}
+					darkcircle_image.color = darkcircle_color;
+					darkcircle_rect.sizeDelta = new Vector2(1800, 1800) * darkcircle_scale;
 				}
 				else
 				{
@@ -345,6 +378,9 @@ public class TheWheel
 		public WheelVis(IntPtr ptr) : base(ptr) { }
 
 		public List<WheelOptionCenter> center_list = new();
+
+		public Image darkcircle_image = null;
+		public RectTransform darkcircle_rect = null;
 		
 		public void DestroyAllCenters()
 		{
@@ -433,21 +469,11 @@ public class TheWheel
 
 			Image uiImage = lineObject.AddComponent<Image>();
 			uiImage.preserveAspect = true;
-			
-			Assembly assembly = Assembly.GetExecutingAssembly();
-			Stream stream = assembly.GetManifestResourceStream("ModularSkillScripts.Resources.ActionWheelDarkCircle.png");
-			if (stream == null) {
-				foreach (string s in assembly.GetManifestResourceNames()) {
-					MainClass.LogModular(s, true);
-				}
-			} else {
-				byte[] data = new byte[stream.Length];
-				stream.Read(data, 0, (int)stream.Length);
-				Texture2D tex = PngDecoder.Load(data);
-				Sprite sprite =  Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
-				uiImage.sprite = sprite;
-			}
+
+			uiImage.sprite = InputChecker.darkcircle_sprite_dict["ActionWheelDarkCircle"];
 			uiImage.color = new Color(1.0f, 1.0f, 1.0f, 0.5f);
+			darkcircle_image = uiImage;
+			darkcircle_rect = rect;
 			return lineObject;
 		}
 	}

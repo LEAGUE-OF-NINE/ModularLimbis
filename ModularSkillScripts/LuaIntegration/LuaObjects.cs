@@ -1972,6 +1972,50 @@ public partial class LuaVector3
 }
 
 [LuaObject]
+public partial class LuaColor
+{
+	public Color ref_color;
+
+	public LuaColor(Color fromVec) => ref_color = fromVec;
+
+	public LuaColor(float set_r, float set_g, float set_b, float set_a) => ref_color = new Color(set_r, set_g, set_b, set_a);
+	
+	[LuaMember("r")]
+	public float r {
+		get => ref_color.r;
+		set => ref_color.r = value;
+	}
+
+	[LuaMember("g")]
+	public float g {
+		get => ref_color.g;
+		set => ref_color.g = value;
+	}
+
+	[LuaMember("b")]
+	public float b {
+		get => ref_color.b;
+		set => ref_color.b = value;
+	}
+	
+	[LuaMember("a")]
+	public float a {
+		get => ref_color.a;
+		set => ref_color.a = value;
+	}
+
+	[LuaMember("CreateFromFloats")]
+	public static LuaColor CreateFromFloats(double set_r, double set_g, double set_b, double set_a) => new((float)set_r, (float)set_g, (float)set_b, (float)set_a);
+	
+	[LuaMember("Add")]
+	public static LuaColor Add(LuaColor a, LuaColor b) => new(a.ref_color + b.ref_color);
+	[LuaMember("Sub")]
+	public static LuaColor Sub(LuaColor a, LuaColor b) => new(a.ref_color - b.ref_color);
+	[LuaMember("Mul")]
+	public static LuaColor Mul(LuaColor a, double scalar) => new(a.ref_color * (float)scalar);
+}
+
+[LuaObject]
 public partial class PacketChangeTakeDamage
 {
 	public BattleActionModel action = null;
@@ -2045,6 +2089,12 @@ public partial class PacketActionWheel
 	public double out_wheel_radius_scale = 1.0;
 	[LuaMember("out_wheel_rotate_percentage")]
 	public double out_wheel_rotate_percentage = 1.0;
+	[LuaMember("out_wheel_darkcircle_sprite_name")]
+	public string out_wheel_darkcircle_sprite_name = "";
+	[LuaMember("out_wheel_darkcircle_color")]
+	public LuaColor out_wheel_darkcircle_color = new(1,1,1,0.5f);
+	[LuaMember("out_wheel_darkcircle_scale")]
+	public double out_wheel_darkcircle_scale = 1;
 	[LuaMember("carry_uniqueInfo")]
 	public LuaTable carry_uniqueInfo = new();
 }
