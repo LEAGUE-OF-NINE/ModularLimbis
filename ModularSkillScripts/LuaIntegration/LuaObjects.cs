@@ -2090,7 +2090,7 @@ public partial class PacketActionWheel
 	[LuaMember("out_wheel_rotate_percentage")]
 	public double out_wheel_rotate_percentage = 1.0;
 	[LuaMember("out_wheel_darkcircle_sprite_name")]
-	public string out_wheel_darkcircle_sprite_name = "";
+	public string out_wheel_darkcircle_sprite_name = "ActionWheelDarkCircle";
 	[LuaMember("out_wheel_darkcircle_color")]
 	public LuaColor out_wheel_darkcircle_color = new(1,1,1,0.5f);
 	[LuaMember("out_wheel_darkcircle_scale")]

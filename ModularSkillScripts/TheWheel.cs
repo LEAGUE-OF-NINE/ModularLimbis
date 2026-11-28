@@ -215,11 +215,22 @@ public class TheWheel
 
 					Image darkcircle_image = ref_wheelVis.darkcircle_image;
 					RectTransform darkcircle_rect = ref_wheelVis.darkcircle_rect;
-					if (darkcircle_sprite_dict.TryGetValue(darkcircle_spritename, out Sprite sprite)) {
-						darkcircle_image.sprite = sprite;
+					if (!string.IsNullOrEmpty(darkcircle_spritename)) {
+						if (darkcircle_sprite_dict.TryGetValue(darkcircle_spritename, out Sprite sprite)) {
+							darkcircle_image.sprite = sprite;
+						} else {
+							Sprite letheSprite = Lethe.Patches.Texture.LoadSpriteFromFile(darkcircle_spritename);
+							if (letheSprite != null) {
+								darkcircle_image.sprite = letheSprite;
+								darkcircle_sprite_dict[darkcircle_spritename] = letheSprite;
+							} else {
+								darkcircle_image.sprite = darkcircle_sprite_dict["ActionWheelDarkCircle"];
+							}
+						}
 					} else {
 						darkcircle_image.sprite = darkcircle_sprite_dict["ActionWheelDarkCircle"];
 					}
+					
 					darkcircle_image.color = darkcircle_color;
 					darkcircle_rect.sizeDelta = new Vector2(1800, 1800) * darkcircle_scale;
 				}

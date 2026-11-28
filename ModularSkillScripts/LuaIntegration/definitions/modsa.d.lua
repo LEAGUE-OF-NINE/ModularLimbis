@@ -187,7 +187,7 @@ PacketOverwriteGiveBuf = {}
 ---@field out_optionList ActionWheelOption[] Options for Wheel Request.
 ---@field out_wheel_radius_scale number
 ---@field out_wheel_rotate_percentage number 0.0 = 0xTau, 1.0 = 1xTau
----@field out_wheel_darkcircle_sprite_name string Default = ""
+---@field out_wheel_darkcircle_sprite_name string Default = "ActionWheelDarkCircle"
 ---@field out_wheel_darkcircle_color Color Default = (1, 1, 1, 0.5)
 ---@field out_wheel_darkcircle_scale number Default = 1
 ---@field carry_uniqueInfo table Carried over to this same script
