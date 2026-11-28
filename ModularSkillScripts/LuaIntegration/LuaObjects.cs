@@ -1877,9 +1877,27 @@ public partial class LuaAttributeResistData
 public partial class LuaUnitView
 {
 	public BattleUnitView ref_view = null;
-	public LuaUnitView(BattleUnitView x) {
-		ref_view = x;
+	public LuaUnitView(BattleUnitView x) => ref_view = x;
+	
+	public static LuaTable MakeTable(List<BattleUnitView> list) {
+		int count = list.Count;
+		LuaTable table = new LuaTable(count, 0);
+		for (int i = 0; i < count; i++) {
+			table[i + 1] = new LuaUnitView(list[i]);
+		}
+		return table;
 	}
+	
+	public static List<BattleUnitView> UnpackTable(LuaTable table) {
+		int count = table.ArrayLength;
+		List<BattleUnitView> list = new(count);
+		for (int i = 0; i < count; i++) {
+			LuaUnitView luaval = table[i + 1].Read<LuaUnitView>();
+			list.Add(luaval.ref_view);
+		}
+		return list;
+	}
+	
 	[LuaMember("IsNull")]
 	public bool IsNull() => !ref_view;
 	[LuaMember("FetchTransform")]
@@ -1913,6 +1931,13 @@ public partial class LuaCharAppearance
 	{
 		ref_appear.ChangeMotion(mot.ref_enum, forcibly, idx, isOverkill, null, muteSound);
 	}
+}
+
+[LuaObject]
+public partial class LuaViewFocusInfo
+{
+	public ViewFocusInfo ref_obj = null;
+	public LuaViewFocusInfo(ViewFocusInfo x) => ref_obj = x;
 }
 
 [LuaObject]

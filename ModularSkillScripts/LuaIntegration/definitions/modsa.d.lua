@@ -517,6 +517,24 @@ function BattleObjectManager.UpdateViewState() end
 
 function BattleObjectManager.ForceRefreshAllBullshit() end
 
+--- Static Method Interface for BattleCamManager.
+---@class BattleCamManager
+BattleCamManager = {}
+
+---@param viewFocusInfo ViewFocusInfo
+function BattleCamManager.AddFocusingTarget(viewFocusInfo) end
+
+---* `BattleCamManager:CreateViewFocusInfo(view, targetView_list)`
+---* `BattleCamManager:CreateViewFocusInfo(view, targetView_list, anotherActorView_list)`
+---
+---@overload fun(view:UnitView, targetView_list:UnitView[]):ViewFocusInfo
+---@param view UnitView
+---@param targetView_list UnitView[]
+---@param anotherActorView_list UnitView[]
+---@return ViewFocusInfo
+---@nodiscard
+function BattleCamManager.CreateViewFocusInfo(view, targetView_list, anotherActorView_list) end
+
 --- Static Method Interface for BattleActionModelManager.
 ---@class ActionModelManager
 ActionModelManager = {}
@@ -1324,6 +1342,21 @@ CharAppearance = {}
 --- Checks if internal CharacterAppearance reference is null.
 ---@return boolean
 function CharAppearance:IsNull() end
+
+---@return UTransform
+---@nodiscard
+function CharAppearance:FetchTransform() end
+
+---@param motion MotionDetail Create one or get one from somewhere
+---@param forcibly boolean Default = false
+---@param idx integer Default = -1
+---@param isOverkill boolean Default = false
+---@param muteSound boolean Default = false
+function CharAppearance:ChangeMotion(motion, forcibly, idx, isOverkill, muteSound) end
+
+--- Internally Stores a vanilla ViewFocusInfo.
+---@class ViewFocusInfo
+ViewFocusInfo = {}
 
 ---@return UTransform
 ---@nodiscard

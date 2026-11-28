@@ -19,6 +19,8 @@ public sealed class LuaFunctions
 	public readonly LuaTable F_BufManager_table;
 	public readonly Lua.LuaFunction[] F_BattleObjManager;
 	public readonly LuaTable F_BattleObjManager_table;
+	public readonly Lua.LuaFunction[] F_BattleCamManager;
+	public readonly LuaTable F_BattleCamManager_table;
 	public readonly Lua.LuaFunction[] F_CoinModel;
 	public readonly LuaTable F_CoinModel_table;
 	public readonly Lua.LuaFunction[] F_ActionModel;
@@ -53,6 +55,11 @@ public sealed class LuaFunctions
 		  new Lua.LuaFunction("UpdateViewState", BattleObjectManager_UpdateViewState),
 		  new Lua.LuaFunction("ForceRefreshAllBullshit", BattleObjectManager_ForceRefreshAllBullshit)
 	  ];
+	  F_BattleCamManager =
+	  [
+		  new Lua.LuaFunction("AddFocusingTarget", BattleCamManager_AddFocusingTarget),
+		  new Lua.LuaFunction("CreateViewFocusInfo", BattleCamManager_CreateViewFocusInfo)
+	  ];
 	  F_CoinModel =
 	  [
 		  new Lua.LuaFunction("CreateFromCoinModel", CoinModel_CreateFromCoinModel),
@@ -82,6 +89,7 @@ public sealed class LuaFunctions
 	  F_Util_table = InstantiateLuaTableForFunctions(F_Util);
 	  F_BufManager_table = InstantiateLuaTableForFunctions(F_BufManager);
 	  F_BattleObjManager_table = InstantiateLuaTableForFunctions(F_BattleObjManager);
+	  F_BattleCamManager_table = InstantiateLuaTableForFunctions(F_BattleCamManager);
 	  F_CoinModel_table = InstantiateLuaTableForFunctions(F_CoinModel);
 	  F_ActionModel_table = InstantiateLuaTableForFunctions(F_ActionModel);
 	  F_UnitSinModel_table = InstantiateLuaTableForFunctions(F_UnitSinModel);
@@ -271,6 +279,36 @@ public sealed class LuaFunctions
 	{
 		UniquePatches.VisualUpdateForSpecial();
 		return new ValueTask<int>(0);
+	}
+	
+	public ValueTask<int> BattleCamManager_AddFocusingTarget(
+		LuaFunctionExecutionContext context,
+		Memory<LuaValue> buffer,
+		CancellationToken cancellationToken)
+	{
+		BattleCamManager camManager = SingletonBehavior<BattleCamManager>.Instance;
+		ViewFocusInfo viewFocusInfo = context.GetArgument<LuaViewFocusInfo>(0).ref_obj;
+		camManager.AddFocusingTarget(viewFocusInfo);
+		return new ValueTask<int>(0);
+	}
+	
+	public ValueTask<int> BattleCamManager_CreateViewFocusInfo(
+		LuaFunctionExecutionContext context,
+		Memory<LuaValue> buffer,
+		CancellationToken cancellationToken)
+	{
+		BattleUnitView view = context.GetArgument<LuaUnitView>(0).ref_view;
+		List<BattleUnitView> targetViews = LuaUnitView.UnpackTable(context.GetArgument<LuaTable>(1));
+		List<BattleUnitView> anotherActorView = null;
+		if (context.ArgumentCount >= 3) {
+			LuaTable anotherActorView_table = context.GetArgument<LuaTable>(2);
+			anotherActorView = LuaUnitView.UnpackTable(anotherActorView_table);
+		}
+		
+		ViewFocusInfo viewInfo = new(view, targetViews, anotherActorView);
+		LuaViewFocusInfo viewInfo_lua = new(viewInfo);
+		buffer.Span[0] = viewInfo_lua;
+		return new ValueTask<int>(1);
 	}
 	
 	public ValueTask<int> CoinModel_CreateFromCoinModel(
