@@ -281,7 +281,99 @@ internal class OnGainBuffPatches
 		}
 	}
 	
-	/*
+	[HarmonyPatch(typeof(BattleUnitModel),nameof(BattleUnitModel.RightAfterAnyUnitGetAnyBuff))]
+	[HarmonyPostfix]
+	private static void Postfix_BattleUnitModel_CheckOverwriteGingBuff(
+		BattleUnitModel receiver,
+		BUFF_UNIQUE_KEYWORD bufKeyword,
+		int stack,
+		int turn,
+		int activeRound,
+		BattleUnitModel giverOrNull,
+		ABILITY_SOURCE_TYPE srcType,
+		BATTLE_EVENT_TIMING timing,
+		int overStack,
+		int overTurn,
+		BattleUnitModel __instance)
+	{
+		//int key_int = (int)bufKeyword;
+		//int srcType_int = (int)abilitySrcType;
+
+		int actevent = MainClass.timingDict["AfterAnyUnitGetBuf"];
+		
+		foreach (BuffModel buf in __instance.GetActivatedBuffModels()) {
+			foreach (ModularSA modsa in SkillScriptInitPatch.GetAllModbaFromBuffModel_Fast(buf)) {
+				if (modsa.activationTiming != actevent) continue;
+				modsa.modsa_buffModel = buf;
+
+				if (modsa.modsa_luaState != null)
+				{
+					PacketAfterAnyUnitGetBuf packet = new();
+					modsa.modsa_luaState.Environment["PacketAfterAnyUnitGetBuf"] = packet;
+					packet.info_receiver.ref_unitModel = receiver;
+					packet.info_giverOrNull.ref_unitModel = giverOrNull;
+					packet.info_abilitySrcType.ref_abilitySrcType = srcType;
+					packet.info_stack = stack;
+					packet.info_turn = turn;
+					packet.info_stack_over = overStack;
+					packet.info_turn_over = overTurn;
+					packet.info_activeRound = activeRound;
+					packet.info_bufKeyword.ref_buf_keyword = bufKeyword;
+					
+					modsa.Enact(__instance, null, null, null, actevent, timing);
+				}
+			}
+		}
+		
+		foreach (PassiveModel passiveModel in __instance._passiveDetail._passivelist) {
+			foreach (ModularSA modsa in SkillScriptInitPatch.GetAllModpaFromPasmodel_Fast(passiveModel)) {
+				if (modsa.activationTiming != actevent) continue;
+				modsa.modsa_passiveModel = passiveModel;
+				
+				if (modsa.modsa_luaState != null) {
+					PacketAfterAnyUnitGetBuf packet = new();
+					modsa.modsa_luaState.Environment["PacketAfterAnyUnitGetBuf"] = packet;
+					packet.info_receiver.ref_unitModel = receiver;
+					packet.info_giverOrNull.ref_unitModel = giverOrNull;
+					packet.info_abilitySrcType.ref_abilitySrcType = srcType;
+					packet.info_stack = stack;
+					packet.info_turn = turn;
+					packet.info_stack_over = overStack;
+					packet.info_turn_over = overTurn;
+					packet.info_activeRound = activeRound;
+					packet.info_bufKeyword.ref_buf_keyword = bufKeyword;
+					
+					modsa.Enact(__instance, null, null, null, actevent, timing);
+				}
+			}
+		}
+
+		foreach (EgoPassiveModel egoPassiveModel in __instance._passiveDetail._egoPassiveList) {
+			foreach (ModularSA modsa in SkillScriptInitPatch.GetAllModpaFromPasmodel_Fast(egoPassiveModel, false)) {
+				if (modsa.activationTiming != actevent) continue;
+				modsa.modsa_passiveModel = egoPassiveModel;
+				
+				if (modsa.modsa_luaState != null) {
+					PacketAfterAnyUnitGetBuf packet = new();
+					modsa.modsa_luaState.Environment["PacketAfterAnyUnitGetBuf"] = packet;
+					packet.info_receiver.ref_unitModel = receiver;
+					packet.info_giverOrNull.ref_unitModel = giverOrNull;
+					packet.info_abilitySrcType.ref_abilitySrcType = srcType;
+					packet.info_stack = stack;
+					packet.info_turn = turn;
+					packet.info_stack_over = overStack;
+					packet.info_turn_over = overTurn;
+					packet.info_activeRound = activeRound;
+					packet.info_bufKeyword.ref_buf_keyword = bufKeyword;
+					
+					modsa.Enact(__instance, null, null, null, actevent, timing);
+				}
+			}
+		}
+		
+	}
+	
+	/* It no work it hate it
 	[HarmonyPatch(typeof(BattleUnitModel),nameof(BattleUnitModel.CheckOverwriteGivingBuff))]
 	[HarmonyPostfix]
 	private static void Postfix_BattleUnitModel_CheckOverwriteGivingBuff(

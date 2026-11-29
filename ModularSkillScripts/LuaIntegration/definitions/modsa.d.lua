@@ -177,6 +177,19 @@ function PacketChangeTakeDamage:FetchBufKeyword() end
 ---@field postfix_bufKeyword BufKeyword Overwrite This
 PacketOverwriteGiveBuf = {}
 
+--- Information Packet specific to Modular's AfterAnyUnitGetBuf TIMING.
+---@class PacketAfterAnyUnitGetBuf
+---@field info_receiver UnitModel Display Only (Never Null)
+---@field info_giverOrNull UnitModel Display Only (Check UnitModel:IsNull)
+---@field info_abilitySrcType AbilitySourceType Display Only
+---@field info_stack integer Display Only
+---@field info_turn integer Display Only
+---@field info_stack_over integer Display Only
+---@field info_turn_over integer Display Only
+---@field info_activeRound integer Display Only
+---@field info_bufKeyword BufKeyword Display Only
+PacketAfterAnyUnitGetBuf = {}
+
 --- Information Packet specific to Modular's ActionWheel activation.
 ---@class PacketActionWheel
 ---@field info_wheelTiming ActionWheelTiming
