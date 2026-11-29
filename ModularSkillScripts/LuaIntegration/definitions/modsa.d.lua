@@ -429,6 +429,41 @@ function DefType:PrintAllEnumValues() end
 ---@return boolean
 function DefType:IsEqualTo(other) end
 
+--- Can be instanced to store a MOTION_DETAIL enum.
+---@class MotionDetail
+MotionDetail = {}
+
+--- Creates a new MotionDetail instance that internally stores a MOTION_DETAIL enum by parsing a string.
+---@param s string
+---@return MotionDetail
+---@nodiscard
+function MotionDetail.CreateFromString(s) end
+
+--- Creates a new MotionDetail instance that internally stores a MOTION_DETAIL enum by casting an int.
+---@param integ integer
+---@return MotionDetail
+---@nodiscard
+function MotionDetail.CreateFromInt(integ) end
+
+--- Returns a string of the stored MOTION_DETAIL.
+---@return string
+---@nodiscard
+function MotionDetail:ToString() end
+
+--- Returns an integer of the stored MOTION_DETAIL enum value.
+---@return integer
+---@nodiscard
+function MotionDetail:ToInt() end
+
+--- Prints all in-game MOTION_DETAIL enum values to the Console.
+function MotionDetail:PrintAllEnumValues() end
+
+--- Compares this and another.
+---@param other MotionDetail
+---@return boolean
+---@nodiscard
+function MotionDetail:IsEqualTo(other) end
+
 --- 0 = "Player", 1 = "Enemy", 2 = "None".
 ---@alias UnitFaction
 ---| 0
@@ -481,6 +516,24 @@ function BattleObjectManager.GetView(unitOrInstID) end
 function BattleObjectManager.UpdateViewState() end
 
 function BattleObjectManager.ForceRefreshAllBullshit() end
+
+--- Static Method Interface for BattleCamManager.
+---@class BattleCamManager
+BattleCamManager = {}
+
+---@param viewFocusInfo ViewFocusInfo
+function BattleCamManager.AddFocusingTarget(viewFocusInfo) end
+
+---* `BattleCamManager:CreateViewFocusInfo(view, targetView_list)`
+---* `BattleCamManager:CreateViewFocusInfo(view, targetView_list, anotherActorView_list)`
+---
+---@overload fun(view:UnitView, targetView_list:UnitView[]):ViewFocusInfo
+---@param view UnitView
+---@param targetView_list UnitView[]
+---@param anotherActorView_list UnitView[]
+---@return ViewFocusInfo
+---@nodiscard
+function BattleCamManager.CreateViewFocusInfo(view, targetView_list, anotherActorView_list) end
 
 --- Static Method Interface for BattleActionModelManager.
 ---@class ActionModelManager
@@ -1293,6 +1346,17 @@ function CharAppearance:IsNull() end
 ---@return UTransform
 ---@nodiscard
 function CharAppearance:FetchTransform() end
+
+---@param motion MotionDetail Create one or get one from somewhere
+---@param forcibly boolean Default = false
+---@param idx integer Default = -1
+---@param isOverkill boolean Default = false
+---@param muteSound boolean Default = false
+function CharAppearance:ChangeMotion(motion, forcibly, idx, isOverkill, muteSound) end
+
+--- Internally Stores a vanilla ViewFocusInfo.
+---@class ViewFocusInfo
+ViewFocusInfo = {}
 
 --- Internally Stores a Unity Transform object.
 ---@class UTransform

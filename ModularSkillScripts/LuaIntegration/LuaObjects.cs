@@ -1104,6 +1104,40 @@ public partial class LuaDefType
 }
 
 [LuaObject]
+public partial class LuaMotionDetail
+{
+	public MOTION_DETAIL ref_enum;
+	
+	[LuaMember("CreateFromString")]
+	public static LuaMotionDetail CreateFromString(string s) {
+		LuaMotionDetail new_self = new();
+		if (Enum.TryParse(s, true, out MOTION_DETAIL result)) {
+			new_self.ref_enum = result;
+		}
+		return new_self;
+	}
+	
+	[LuaMember("CreateFromInt")]
+	public static LuaMotionDetail CreateFromInt(int integ) => new LuaMotionDetail{ ref_enum = (MOTION_DETAIL)integ };
+	
+	[LuaMember("ToString")]
+	public string KeywordToString() => ref_enum.ToString();
+	
+	[LuaMember("ToInt")]
+	public int KeywordToInt() => (int)ref_enum;
+	
+	[LuaMember("PrintAllEnumValues")]
+	public void PrintAllEnumValues() {
+		foreach (string keyname in Il2CppSystem.Enum.GetNames(Il2CppType.Of<MOTION_DETAIL>())) {
+			MainClass.LogModular("DEFENSE_TYPE: " + keyname, true);
+		}
+	}
+
+	[LuaMember("IsEqualTo")]
+	public bool IsEqualTo(LuaMotionDetail other) => ref_enum == other.ref_enum;
+}
+
+[LuaObject]
 public partial class LuaPassiveModel
 {
 	public PassiveModel ref_passive = null;
@@ -1843,9 +1877,27 @@ public partial class LuaAttributeResistData
 public partial class LuaUnitView
 {
 	public BattleUnitView ref_view = null;
-	public LuaUnitView(BattleUnitView x) {
-		ref_view = x;
+	public LuaUnitView(BattleUnitView x) => ref_view = x;
+	
+	public static LuaTable MakeTable(List<BattleUnitView> list) {
+		int count = list.Count;
+		LuaTable table = new LuaTable(count, 0);
+		for (int i = 0; i < count; i++) {
+			table[i + 1] = new LuaUnitView(list[i]);
+		}
+		return table;
 	}
+	
+	public static List<BattleUnitView> UnpackTable(LuaTable table) {
+		int count = table.ArrayLength;
+		List<BattleUnitView> list = new(count);
+		for (int i = 0; i < count; i++) {
+			LuaUnitView luaval = table[i + 1].Read<LuaUnitView>();
+			list.Add(luaval.ref_view);
+		}
+		return list;
+	}
+	
 	[LuaMember("IsNull")]
 	public bool IsNull() => !ref_view;
 	[LuaMember("FetchTransform")]
@@ -1872,6 +1924,20 @@ public partial class LuaCharAppearance
 	public bool IsNull() => !ref_appear;
 	[LuaMember("FetchTransform")]
 	public LuaUnityTransform FetchTransform() => new(ref_appear.transform);
+
+
+	[LuaMember("ChangeMotion")]
+	public void ChangeMotion(LuaMotionDetail mot, bool forcibly, int idx, bool isOverkill, bool muteSound)
+	{
+		ref_appear.ChangeMotion(mot.ref_enum, forcibly, idx, isOverkill, null, muteSound);
+	}
+}
+
+[LuaObject]
+public partial class LuaViewFocusInfo
+{
+	public ViewFocusInfo ref_obj = null;
+	public LuaViewFocusInfo(ViewFocusInfo x) => ref_obj = x;
 }
 
 [LuaObject]
