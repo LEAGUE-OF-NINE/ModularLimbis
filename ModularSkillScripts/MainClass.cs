@@ -517,6 +517,7 @@ public class MainClass : BasePlugin
 		luaFunctionDict["getcurrentmapid"] = new ModularSkillScripts.LuaFunction.LuaFunctionGetCurrentMapID();
 		luaFunctionDict["getappearanceid"] = new ModularSkillScripts.LuaFunction.LuaFunctionGetAppearanceID();
 		luaFunctionDict["listbreakvalues"] = new ModularSkillScripts.LuaFunction.LuaFunctionListBreakSectionValue();
+		luaFunctionDict["gethighestresonance"] = new LuaFunction.LuaFunctionGetHighestResonance();
 	}
 
 	public static System.Collections.Generic.List<BattleUnitModel> ShuffleUnits(
