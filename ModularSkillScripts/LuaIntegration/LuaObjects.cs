@@ -2137,6 +2137,29 @@ public partial class PacketOverwriteGiveBuf
 }
 
 [LuaObject]
+public partial class PacketAfterAnyUnitGetBuf
+{
+	[LuaMember("info_receiver")]
+	public UnitModel info_receiver = new(null);
+	[LuaMember("info_giverOrNull")]
+	public UnitModel info_giverOrNull = new(null);
+	[LuaMember("info_abilitySrcType")]
+	public AbilitySourceType info_abilitySrcType = new();
+	[LuaMember("info_stack")]
+	public int info_stack = 0;
+	[LuaMember("info_turn")]
+	public int info_turn = 0;
+	[LuaMember("info_stack_over")]
+	public int info_stack_over = 0;
+	[LuaMember("info_turn_over")]
+	public int info_turn_over = 0;
+	[LuaMember("info_activeRound")]
+	public int info_activeRound = 0;
+	[LuaMember("info_bufKeyword")]
+	public BufKeyword info_bufKeyword = new();
+}
+
+[LuaObject]
 public partial class PacketActionWheel
 {
 	[LuaMember("info_wheelTiming")]
