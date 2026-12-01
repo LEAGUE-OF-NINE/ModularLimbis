@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.InteropServices;
 using BattleUI.BattleUnit;
 using BepInEx.Unity.IL2CPP.UnityEngine;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
@@ -330,6 +331,86 @@ public class SkillScriptInitPatch
 		}
 	}
 
+
+	private static bool capturingCopySource = false;
+	private static BuffStaticData capturedCopySource = null;
+
+	[HarmonyPatch(typeof(CollapsableSinBuff), "CopyBuffAbilityFrom")]
+	[HarmonyPrefix]
+	private static void Prefix_CollapsableSinBuff_CopyBuffAbilityFrom()
+	{
+		capturingCopySource = true;
+		capturedCopySource = null;
+	}
+
+	[HarmonyPatch(typeof(BuffStaticDataList), nameof(BuffStaticDataList.GetData), new Type[] { typeof(string) })]
+	[HarmonyPostfix]
+	private static void Postfix_BuffStaticDataList_GetData(string __0, BuffStaticData __result)
+	{
+		if (!capturingCopySource || capturedCopySource != null) return;
+		capturedCopySource = __result;
+	}
+
+	[HarmonyPatch(typeof(CollapsableSinBuff), "CopyBuffAbilityFrom")]
+	[HarmonyPostfix]
+	private static void Postfix_CollapsableSinBuff_CopyBuffAbilityFrom(CollapsableSinBuff __instance, BUFF_UNIQUE_KEYWORD keyword, ref bool __result)
+	{
+		BuffStaticData sourceData = capturedCopySource;
+		capturingCopySource = false;
+		capturedCopySource = null;
+		if (sourceData == null) return;
+
+		long ptr = __instance.Pointer.ToInt64();
+		bool hasModular = false;
+		bool addedNew = false;
+
+		List<BuffAbilityStaticData> abilityData_list = sourceData.list;
+		for (int i = 0; i < abilityData_list.Count; i++)
+		{
+			BuffAbilityStaticData abilityData = abilityData_list[i];
+			string abilityScriptname = abilityData.ability;
+			if (!abilityScriptname.StartsWith("Modular/")) continue;
+			if (!MainClass.fakepowerEnabled && abilityScriptname.Contains("FakePower")) continue;
+			hasModular = true;
+
+			bool dictContainsKey = modbaDict.ContainsKey(ptr);
+			bool existsAlready = false;
+			if (dictContainsKey)
+			{
+				foreach (ModularSA existingModsa in modbaDict[ptr])
+				{
+					if (existingModsa.originalString != abilityScriptname) continue;
+					existsAlready = true;
+					existingModsa.ResetValueList();
+					existingModsa.ResetAdders();
+					existingModsa.modsa_buffModel = __instance;
+					break;
+				}
+			}
+			if (existsAlready) continue;
+
+			var modsa = new ModularSA();
+			modsa.originalString = abilityScriptname;
+			modsa.modsa_buffModel = __instance;
+			modsa.abilityMode = 2; // 2 means passive
+			modsa.ptr_intlong = ptr;
+
+			modsa.SetupModular(abilityScriptname.Remove(0, 8));
+			if (!dictContainsKey) modbaDict.Add(ptr, new List<ModularSA>());
+			modbaDict[ptr].Add(modsa);
+			addedNew = true;
+		}
+
+		if (hasModular && !__result)
+		{
+			__result = true;
+			if (addedNew) // increment copy counter (used for some other random inlined methods to consider the copy "successful")
+			{
+				var p = __instance.Pointer + 0xF8;
+				Marshal.WriteInt32(p, Marshal.ReadInt32(p) + 1);
+			}
+		}
+	}
 
 	private static void ClearModularScriptDict(Dictionary<long, List<ModularSA>> dict)
 	{
