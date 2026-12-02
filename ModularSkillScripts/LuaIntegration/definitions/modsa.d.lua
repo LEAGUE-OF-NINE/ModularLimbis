@@ -108,7 +108,7 @@ function ModsaInterface:FetchSingleUnit(find_instruction) end
 function ModsaInterface:FetchUnitList(find_instruction) end
 
 ---@param targetModel UnitModel
----@param giver UnitModel
+---@param giver UnitModel (Can be null)
 ---@param bufKeyword BufKeyword
 ---@param stack integer
 ---@param turn integer
@@ -116,6 +116,15 @@ function ModsaInterface:FetchUnitList(find_instruction) end
 ---@param bufPacket BufPacket
 ---@return nil
 function ModsaInterface:Buf(targetModel, giver, bufKeyword, stack, turn, activeRound_list, bufPacket) end
+
+--- Can heal HP or MP.
+--- Healing MP will not use Action nor utilize info_overheal.
+---@param targetModel UnitModel
+---@param giver UnitModel (Can be null)
+---@param amount integer
+---@param healPacket HealPacket
+---@return nil
+function ModsaInterface:Heal(targetModel, giver, amount, healPacket) end
 
 --- Creates and returns a default BufPacket.
 ---@return BufPacket
@@ -144,6 +153,20 @@ BufPacket = {}
 ---| "coin"
 ---| "buf"
 ---| "passive"
+
+
+--- Stores information and settings for ModsaInterface.Heal().
+---@class HealPacket
+---@field mode_action BPModeAction
+---@field mode_healType HPModeHealType
+---@field mode_source BPModeSource
+---@field info_methodOutput integer
+---@field info_overheal integer Only used by HP healing
+HealPacket = {}
+
+---@alias HPModeHealType
+---| "hp"
+---| "mp"
 
 --- Information Packet specific to Modular's ChangeTakeDamage TIMING.
 ---@class PacketChangeTakeDamage
@@ -701,6 +724,14 @@ function UnitModel:HP() end
 
 ---@return integer
 function UnitModel:MaxHP() end
+
+---@return integer
+---@nodiscard
+function UnitModel:MP() end
+
+---@return boolean
+---@nodiscard
+function UnitModel:HasMP() end
 
 ---@return integer
 ---@nodiscard

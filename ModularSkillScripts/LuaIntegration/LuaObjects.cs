@@ -109,8 +109,8 @@ public partial class ModsaInterface
 	
 	[LuaMember("Buf")]
 	public void Buf(UnitModel targetModel, UnitModel giver, BufKeyword lua_bufKeyword, int stack, int turn, LuaTable activeRound_list, BufPacket bufPacket) {
-		BattleUnitModel targetModel_unit = targetModel?.ref_unitModel;
-		if (targetModel == null) return;
+		BattleUnitModel targetModel_unit = targetModel.ref_unitModel;
+		if (targetModel_unit == null) return;
 		
 		BattleUnitModel giver_unit = giver?.ref_unitModel;
 		BUFF_UNIQUE_KEYWORD buf_keyword = lua_bufKeyword.ref_buf_keyword;
@@ -197,7 +197,52 @@ public partial class ModsaInterface
 			
 		}
 	}
+	
+	[LuaMember("Heal")]
+	public void Heal(UnitModel targetModel, UnitModel? giver, int amount, HealPacket healPacket) {
+		healPacket.info_methodOutput = 0;
+		healPacket.info_overheal = 0;
+		
+		BattleUnitModel targetModel_unit = targetModel.ref_unitModel;
+		if (targetModel_unit == null) return;
+		
+		BattleUnitModel giver_unit = giver?.ref_unitModel;
+		BATTLE_EVENT_TIMING timing = ref_modsa.battleTiming;
+		
+		string mode_healType = healPacket.mode_healType;
+		string mode_source = healPacket.mode_source;
 
+		AbilityBase abilityBase = null;
+		switch (mode_source)
+		{
+			case "skill": abilityBase = ref_modsa.dummySkillAbility; break;
+			case "coin": abilityBase = ref_modsa.dummyCoinAbility; break;
+			case "passive": abilityBase = ref_modsa.dummyPassiveAbility; break;
+			case "buf": abilityBase = ref_modsa.modsa_buffModel._abilityList[0]; break;
+		}
+	
+		switch (mode_healType) {
+			case "hp": {
+				BattleActionModel action = ref_modsa.modsa_selfAction;
+				switch (healPacket.mode_action) {
+					case "nullaction": action = null; break;
+					case "oppoaction": action = ref_modsa.modsa_oppoAction; break;
+				}
+				if (abilityBase == null) {
+					healPacket.info_methodOutput = targetModel_unit.HealTargetHp(action, targetModel_unit, amount, ABILITY_SOURCE_TYPE.UNIT, timing, out healPacket.info_overheal);
+				} else {
+					healPacket.info_methodOutput = abilityBase.HealTargetHp(giver_unit, action, targetModel_unit, amount, timing, out healPacket.info_overheal);
+				}
+			} break;
+			case "mp": {
+				if (abilityBase == null) {
+					healPacket.info_methodOutput = targetModel_unit.HealTargetMp(targetModel_unit, amount, ABILITY_SOURCE_TYPE.UNIT, timing);
+				} else {
+					healPacket.info_methodOutput = abilityBase.HealTargetMp(giver_unit, targetModel_unit, amount, timing);
+				}
+			} break;
+		}
+	}
 
 	[LuaMember("CreateBufPacket")]
 	public static BufPacket CreateBufPacket() {
@@ -228,6 +273,25 @@ public partial class BufPacket
 	
 	[LuaMember("mode_source")]
 	public string mode_source = "unit";
+}
+
+[LuaObject]
+public partial class HealPacket
+{
+	[LuaMember("mode_action")]
+	public string mode_action = "normal";
+	
+	[LuaMember("mode_healType")]
+	public string mode_healType = "hp";
+	
+	[LuaMember("mode_source")]
+	public string mode_source = "unit";
+	
+	[LuaMember("info_methodOutput")]
+	public int info_methodOutput = 0;
+	
+	[LuaMember("info_overheal")]
+	public int info_overheal = 0;
 }
 
 [LuaObject]
@@ -294,6 +358,11 @@ public partial class UnitModel
 	
 	[LuaMember("MaxHP")]
 	public int MaxHPCheck() => ref_unitModel.MaxHp;
+	
+	[LuaMember("MP")]
+	public int MPCheck() => ref_unitModel.Mp;
+	[LuaMember("HasMp")]
+	public bool HasMp() => ref_unitModel.HasMp();
 	
 	[LuaMember("Speed")]
 	public int Speed() => ref_unitModel.GetIntegerOfOriginSpeed();
