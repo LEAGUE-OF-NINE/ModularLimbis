@@ -690,6 +690,12 @@ function UnitModel:InstanceID() end
 ---@return UnitFaction
 function UnitModel:Faction() end
 
+---@return string
+function UnitModel:GetName() end
+
+---@return string
+function UnitModel:GetUniqueName() end
+
 ---@return integer
 function UnitModel:HP() end
 

@@ -284,6 +284,11 @@ public partial class UnitModel
 		set => ref_unitModel._participateOrder = value;
 	}
 	
+	[LuaMember("GetName")]
+	public string GetName() => ref_unitModel.GetName();
+	[LuaMember("GetUniqueName")]
+	public string GetUniqueName() => ref_unitModel.GetUniqueName();
+	
 	[LuaMember("HP")]
 	public int HPCheck() => ref_unitModel.Hp;
 	
