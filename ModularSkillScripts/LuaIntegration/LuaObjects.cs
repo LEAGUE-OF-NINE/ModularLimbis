@@ -619,6 +619,9 @@ public partial class BufModel
 		}
 		return table;
 	}
+
+	[LuaMember("GetBufInfo")]
+	public BufInfo GetBufInfo(int activeRound = 0) => new(ref_buffModel.GetBuffInfo(activeRound));
 	
 	[LuaMember("GetStack")]
 	public int GetStack(int activeRound) {
@@ -684,6 +687,15 @@ public partial class BufModel
 			modsa.Enact(van_unit, null, null, null, actevent, van_timing);
 		}
 	}
+}
+
+[LuaObject]
+public partial class BufInfo
+{
+	public BuffInfo ref_obj = null;
+	public BufInfo(BuffInfo x) => ref_obj = x;
+	
+	
 }
 
 [LuaObject]

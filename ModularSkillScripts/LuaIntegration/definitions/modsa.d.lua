@@ -947,10 +947,15 @@ BufModel = {}
 ---@return boolean
 function BufModel:IsNull() end
 
---- Returns all of this thing's modsas.
----@param fast_no_copy boolean (Default = false)
----@return ModsaInterface[]
-function BufModel:FetchAllModsa(fast_no_copy) end
+---@param activeRound integer (Default = 0)
+---@return BufInfo
+---@nodiscard
+function BufModel:GetBufInfo(activeRound) end
+
+--- Returns the Stack depending on the given activeRound
+---@param activeRound integer
+---@return integer
+function BufModel:GetStack(activeRound) end
 
 --- Returns the Stack depending on the given activeRound
 ---@param activeRound integer
@@ -982,6 +987,10 @@ function BufModel:CreateCategoryKeywordList() end
 ---@param sinType AttributeType
 ---@param overwrite_amount integer (Default: -1)
 function BufModel:TriggerBuf(victim, attacker, loseStack, loseTurn, timing, sinType, overwrite_amount) end
+
+--- Internally Stores a BuffInfo.
+---@class BufInfo
+BufInfo = {}
 
 --- Internally Stores a BattleDuelModel.
 ---@class DuelModel
