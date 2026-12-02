@@ -1354,6 +1354,10 @@ function UnitView:RefreshState() end
 
 function UnitView:RefreshEffects() end
 
+---@param appearance_ID string
+---@param isMain boolean Default = false
+function UnitView:ChangeAppearance(appearance_ID, isMain) end
+
 --- Internally Stores a vanilla CharacterAppearance.
 ---@class CharAppearance
 CharAppearance = {}

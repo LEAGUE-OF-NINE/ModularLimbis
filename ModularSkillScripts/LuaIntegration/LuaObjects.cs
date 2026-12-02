@@ -1916,6 +1916,11 @@ public partial class LuaUnitView
 	
 	[LuaMember("RefreshEffects")]
 	public void RefreshEffects() => ref_view.RefreshEffects();
+	
+	[LuaMember("ChangeAppearance")]
+	public void ChangeAppearance(string appearance_ID, bool isMain = false) {
+		ref_view.ChangeAppearance(appearance_ID, isMain);
+	}
 }
 
 [LuaObject]
@@ -1930,10 +1935,8 @@ public partial class LuaCharAppearance
 	[LuaMember("FetchTransform")]
 	public LuaUnityTransform FetchTransform() => new(ref_appear.transform);
 
-
 	[LuaMember("ChangeMotion")]
-	public void ChangeMotion(LuaMotionDetail mot, bool forcibly, int idx, bool isOverkill, bool muteSound)
-	{
+	public void ChangeMotion(LuaMotionDetail mot, bool forcibly, int idx, bool isOverkill, bool muteSound) {
 		ref_appear.ChangeMotion(mot.ref_enum, forcibly, idx, isOverkill, null, muteSound);
 	}
 }
