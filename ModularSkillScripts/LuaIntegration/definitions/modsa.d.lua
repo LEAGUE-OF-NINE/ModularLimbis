@@ -752,7 +752,30 @@ function UnitModel:BufCheckTurn(bufKeyword, main_only) end
 ---@param bufCategory BufCategory
 ---@param exception_keywords BufKeyword[]
 ---@return integer
+---@nodiscard
 function UnitModel:BufCheckTurnByCategory(bufCategory, exception_keywords) end
+
+---@param bufKeyword BufKeyword
+---@param timing EventTiming
+function UnitModel:DestroyBufByKeyword(bufKeyword, timing) end
+
+---@param bufCategory BufCategory
+---@param timing EventTiming
+function UnitModel:DestroyBufByCategory(bufCategory, timing) end
+
+---@param bufType BufType
+---@param timing EventTiming
+function UnitModel:DestroyBufByBufType(bufType, timing) end
+
+---@param bufKeyword BufKeyword
+---@param activeRound integer
+---@param timing EventTiming
+function UnitModel:ForceDestroyBufByKeyword(bufKeyword, activeRound, timing) end
+
+---@param bufCategory BufCategory
+---@param activeRound integer
+---@param timing EventTiming
+function UnitModel:ForceDestroyBufByCategory(bufCategory, activeRound, timing) end
 
 --- Damages another unit and returns a list of integer values.
 ---* [1] = The damage return value.
@@ -913,6 +936,12 @@ function PassiveModel:FetchAllModsa(fast_no_copy, check_active) end
 --- Internally Stores a BuffModel.
 ---@class BufModel
 BufModel = {}
+
+---@alias BufType
+---| 0 NONE
+---| 1 POSITIVE
+---| 2 NEGATIVE
+---| 3 NEUTRAL
 
 --- Checks if internal BuffModel reference is null.
 ---@return boolean

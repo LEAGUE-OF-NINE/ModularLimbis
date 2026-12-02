@@ -402,6 +402,23 @@ public partial class UnitModel
 		return ref_unitModel.GetActivatedBuffTurn(bufCategory.ref_buf_category, exception_struct);
 	}
 	
+	[LuaMember("DestroyBufByKeyword")]
+	public void DestroyBufByCategory(BufKeyword bufKeyword, EventTiming timing) => ref_unitModel.DestroyBuff(bufKeyword.ref_buf_keyword, timing.ref_timing);
+	
+	[LuaMember("DestroyBufByCategory")]
+	public void DestroyBufByCategory(BufCategory bufCategory, EventTiming timing) => ref_unitModel.DestroyBuff(bufCategory.ref_buf_category, timing.ref_timing);
+	
+	[LuaMember("DestroyBufByBufType")]
+	public void DestroyBufByBufType(int bufType, EventTiming timing) => ref_unitModel.DestroyBuff((BUF_TYPE)bufType, timing.ref_timing);
+	
+	[LuaMember("ForceDestroyBufByKeyword")]
+	public void ForceDestroyBufByKeyword(BufKeyword bufKeyword, int activeRound, EventTiming timing) =>
+		ref_unitModel.ForceToDestroyBuff(bufKeyword.ref_buf_keyword, activeRound, timing.ref_timing);
+
+	[LuaMember("ForceDestroyBufByCategory")]
+	public void ForceDestroyBufByCategory(BufCategory bufCategory, int activeRound, EventTiming timing) =>
+		ref_unitModel.ForceToDestroyBuff(bufCategory.ref_buf_category, activeRound, timing.ref_timing);
+	
 	[LuaMember("GiveAbsHpDamage")]
 	public LuaTable GiveAbsHpDamage(UnitModel target, int value, EventTiming timing, DamageSourceType dmgSrcType, ActionModel? actionOrNull = null, LuaCoinModel? coinOrNull = null)
 	{
