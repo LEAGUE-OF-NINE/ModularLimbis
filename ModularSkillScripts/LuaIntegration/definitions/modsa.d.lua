@@ -990,6 +990,12 @@ function BufModel:TriggerBuf(victim, attacker, loseStack, loseTurn, timing, sinT
 
 --- Internally Stores a BuffInfo.
 ---@class BufInfo
+---@field stack integer
+---@field turn integer
+---@field max_stack integer
+---@field max_turn integer
+---@field og_max_stack integer
+---@field og_max_turn integer
 BufInfo = {}
 
 --- Internally Stores a BattleDuelModel.

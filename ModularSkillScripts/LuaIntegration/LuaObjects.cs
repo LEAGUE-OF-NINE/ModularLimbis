@@ -621,8 +621,12 @@ public partial class BufModel
 	}
 
 	[LuaMember("GetBufInfo")]
-	public BufInfo GetBufInfo(int activeRound = 0) => new(ref_buffModel.GetBuffInfo(activeRound));
-	
+	public BufInfo GetBufInfo(int activeRound = 0) {
+		BuffInfo buffInfo = ref_buffModel.GetBuffInfo(activeRound);
+		if (buffInfo == null) return null;
+		return new BufInfo(buffInfo);
+	}
+
 	[LuaMember("GetStack")]
 	public int GetStack(int activeRound) {
 		return ref_buffModel.GetStack(activeRound);
@@ -694,8 +698,42 @@ public partial class BufInfo
 {
 	public BuffInfo ref_obj = null;
 	public BufInfo(BuffInfo x) => ref_obj = x;
+
+	[LuaMember("stack")]
+	public int stack {
+		get => ref_obj._stack;
+		set => ref_obj._stack = value;
+	}
 	
+	[LuaMember("turn")]
+	public int turn {
+		get => ref_obj._turn;
+		set => ref_obj._turn = value;
+	}
 	
+	[LuaMember("max_stack")]
+	public int max_stack {
+		get => ref_obj._maxStack;
+		set => ref_obj._maxStack = value;
+	}
+	
+	[LuaMember("max_turn")]
+	public int max_turn {
+		get => ref_obj._maxTurn;
+		set => ref_obj._maxTurn = value;
+	}
+	
+	[LuaMember("og_max_stack")]
+	public int og_max_stack {
+		get => ref_obj._vanilaMaxStack;
+		set => ref_obj._vanilaMaxStack = value;
+	}
+	
+	[LuaMember("og_max_turn")]
+	public int og_max_turn {
+		get => ref_obj._vanilaMaxTurn;
+		set => ref_obj._vanilaMaxTurn = value;
+	}
 }
 
 [LuaObject]
