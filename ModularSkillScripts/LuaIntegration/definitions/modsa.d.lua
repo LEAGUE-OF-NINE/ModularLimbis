@@ -128,7 +128,13 @@ function ModsaInterface:Heal(targetModel, giver, amount, healPacket) end
 
 --- Creates and returns a default BufPacket.
 ---@return BufPacket
+---@nodiscard
 function ModsaInterface.CreateBufPacket() end
+
+--- Creates and returns a default HealPacket.
+---@return HealPacket
+---@nodiscard
+function ModsaInterface.HealPacket() end
 
 --- Stores information and settings for ModsaInterface.Buf().
 ---@class BufPacket
@@ -138,17 +144,17 @@ function ModsaInterface.CreateBufPacket() end
 BufPacket = {}
 
 ---@alias BPModeAction
----| "normal"
+---| "normal" (Default)
 ---| "nullaction"
 ---| "oppoaction"
 
 ---@alias BPModeInfliction
----| "give"
+---| "give" (Default)
 ---| "remove"
 ---| "spend"
 
 ---@alias BPModeSource
----| "unit"
+---| "unit" (Default)
 ---| "skill"
 ---| "coin"
 ---| "buf"
@@ -165,7 +171,7 @@ BufPacket = {}
 HealPacket = {}
 
 ---@alias HPModeHealType
----| "hp"
+---| "hp" (Default)
 ---| "mp"
 
 --- Information Packet specific to Modular's ChangeTakeDamage TIMING.

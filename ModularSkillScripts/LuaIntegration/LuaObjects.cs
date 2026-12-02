@@ -248,6 +248,11 @@ public partial class ModsaInterface
 	public static BufPacket CreateBufPacket() {
 		return new BufPacket();
 	}
+	[LuaMember("CreateHealPacket")]
+  public static HealPacket CreateHealPacket() {
+  	return new HealPacket();
+  }
+	
 	[LuaMember("FetchEventTiming")]
 	public EventTiming FetchEventTiming() {
 		return new EventTiming {
