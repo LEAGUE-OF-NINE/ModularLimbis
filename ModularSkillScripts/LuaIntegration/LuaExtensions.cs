@@ -1,0 +1,24 @@
+using Il2CppSystem.Collections.Generic;
+using Lua;
+
+namespace ModularSkillScripts.LuaIntegration;
+
+public static class LuaExtensions
+{
+	public static LuaTable MakeTable(this List<string> list) {
+		int count = list.Count;
+		LuaTable table = new(count, 0);
+		for (int i = 0; i < count; i++) {
+			table[i + 1] = list[i];
+		}
+		return table;
+	}
+  
+	public static void UnpackTable(this List<string> list, LuaTable table) {
+		int count = table.ArrayLength;
+		list.Capacity += table.ArrayLength;
+		for (int i = 0; i < count; i++) {
+			list.Add(table[i + 1].Read<string>());
+		}
+	}
+}

@@ -938,6 +938,9 @@ function UnitDataModel:FetchAllSkillID() end
 
 --- Internally Stores a vanilla UnitStaticData.
 ---@class UnitStatic
+---@field unitKeywordStringList string[]
+---@field associationStringList string[]
+---@field skillKeywordStringList string[]
 UnitStatic = {}
 
 --- Checks if internal UnitStatic reference is null.

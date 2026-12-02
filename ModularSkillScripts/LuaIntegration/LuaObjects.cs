@@ -664,6 +664,38 @@ public partial class LuaUnitStatic
 	[LuaMember("IsNull")]
 	public bool IsNull() => ref_data == null;
 	
+	[LuaMember("unitKeywordStringList")]
+	public LuaTable unitKeywordStringList
+	{
+		get => ref_data.unitKeywordList.MakeTable();
+		set {
+			List<string> list = new();
+			list.UnpackTable(value);
+			ref_data.unitKeywordList = list;
+		}
+	}
+	
+	[LuaMember("associationStringList")]
+	public LuaTable associationStringList
+	{
+		get => ref_data.associationList.MakeTable();
+		set {
+			List<string> list = new();
+			list.UnpackTable(value);
+			ref_data.associationList = list;
+		}
+	}
+	
+	[LuaMember("skillKeywordStringList")]
+	public LuaTable skillKeywordStringList
+	{
+		get => ref_data.skillKeywordList.MakeTable();
+		set {
+			List<string> list = new();
+			list.UnpackTable(value);
+			ref_data.skillKeywordList = list;
+		}
+	}
 }
 
 [LuaObject]
