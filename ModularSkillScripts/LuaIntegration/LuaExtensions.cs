@@ -21,4 +21,21 @@ public static class LuaExtensions
 			list.Add(table[i + 1].Read<string>());
 		}
 	}
+	
+	public static LuaTable MakeTable(this List<SinActionModel> list) {
+		int count = list.Count;
+		LuaTable table = new(count, 0);
+		for (int i = 0; i < count; i++) {
+			table[i + 1] = new LuaSinActionModel(list[i]);
+		}
+		return table;
+	}
+  
+	public static void UnpackTable(this List<SinActionModel> list, LuaTable table) {
+		int count = table.ArrayLength;
+		list.Capacity += table.ArrayLength;
+		for (int i = 0; i < count; i++) {
+			list.Add(table[i + 1].Read<LuaSinActionModel>().ref_sinAction);
+		}
+	}
 }

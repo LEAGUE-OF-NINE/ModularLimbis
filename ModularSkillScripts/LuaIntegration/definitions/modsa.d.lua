@@ -667,12 +667,34 @@ function ActionModelManager.AddUniqueCutIn(uniqueCutIn, action) end
 ---@return nil
 function ActionModelManager.ReserveToCutInActionUntilStartRunBattle(reserveType, action, removeDuel) end
 
+--- Static Method Interface for ResonanceManager.
+---@class ResonanceManager
+ResonanceManager = {}
+
+---@param faction UnitFaction
+---@param sinType AttributeType
+---@return integer
+---@nodiscard
+function ResonanceManager.GetAttributeResonance(faction, sinType) end
+
+---* `ResonanceManager:GetAttributeResonanceSinActionList(faction, sinType)`
+---* `ResonanceManager:GetAttributeResonanceSinActionList(action)`
+---
+---@overload fun(action:ActionModel):SinActionModel[]
+---@param faction UnitFaction
+---@param sinType AttributeType
+---@return SinActionModel[]
+---@nodiscard
+function ResonanceManager.GetAttributeResonanceSinActionList(faction, sinType) end
+
 --- Static Method Interface for EgoStockManager.
 ---@class EgoStockManager
 EgoStockManager = {}
 
 ---@param faction UnitFaction
 ---@param sinType AttributeType
+---@return integer
+---@nodiscard
 function EgoStockManager.GetAttributeStockNumberByAttributeType(faction, sinType) end
 
 ---@param faction UnitFaction
