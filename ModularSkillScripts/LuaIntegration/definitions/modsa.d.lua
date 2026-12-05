@@ -945,6 +945,7 @@ function UnitModel:AddPassive(passiveID, allow_duplicate) end
 function UnitModel:HasPassive(passiveID) end
 
 ---@class UnitDataModel
+---@field unitAttributeList UnitAttribute[]
 UnitDataModel = {}
 
 --- Checks if internal UnitDataModel reference is null.
@@ -975,6 +976,15 @@ UnitStatic = {}
 ---@return boolean
 ---@nodiscard
 function UnitStatic:IsNull() end
+
+---@class UnitAttribute
+---@field skillID integer
+---@field skill_number integer
+UnitAttribute = {}
+
+--- Checks if internal UnitAttribute reference is null.
+---@return boolean
+function UnitAttribute:IsNull() end
 
 --- Internally Stores a vanilla PassiveModel.
 ---@class PassiveModel

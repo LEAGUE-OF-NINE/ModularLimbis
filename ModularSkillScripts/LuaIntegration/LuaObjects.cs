@@ -658,6 +658,17 @@ public partial class LuaUnitDataModel
 		}
 		return table;
 	}
+	
+	[LuaMember("unitAttributeList")]
+	public LuaTable unitAttributeList
+	{
+		get => ref_data._unitAttributeList.MakeTable();
+		set {
+			List<UnitAttribute> list = new();
+			list.UnpackTable(value);
+			ref_data._unitAttributeList = list;
+		}
+	}
 }
 
 [LuaObject]
@@ -700,6 +711,28 @@ public partial class LuaUnitStatic
 			list.UnpackTable(value);
 			ref_data.skillKeywordList = list;
 		}
+	}
+}
+
+[LuaObject]
+public partial class LuaUnitAttribute
+{
+	public UnitAttribute ref_obj = null;
+	public LuaUnitAttribute(UnitAttribute x) => ref_obj = x;
+	
+	[LuaMember("IsNull")]
+	public bool IsNull() => ref_obj == null;
+	
+	[LuaMember("skillID")]
+	public int skillID {
+		get => ref_obj.skillId;
+		set => ref_obj.skillId = value;
+	}
+	
+	[LuaMember("skill_number")]
+	public int skill_number {
+		get => ref_obj.number;
+		set => ref_obj.number = value;
 	}
 }
 
