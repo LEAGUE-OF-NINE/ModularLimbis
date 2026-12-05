@@ -11,6 +11,7 @@ public class AcquirerOneScale : IModularAcquirer
 		int coin_idx = modular.GetNumFromParamString(circles[1]);
 		int coinAmount = action.Skill.CoinList.Count;
 		if (coinAmount < 1) return -1;
+        if (coin_idx == -1) coin_idx = modular.modsa_coinModel.GetRealCoinIndex();
 		if (coin_idx >= coinAmount) coin_idx = coinAmount - 1;
 
 		return action.Skill.CoinList.ToArray()[coin_idx]._scale;
