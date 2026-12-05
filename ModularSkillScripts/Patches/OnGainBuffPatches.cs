@@ -467,6 +467,19 @@ internal class OnGainBuffPatches
 			}
 		}
 		
+		foreach (BuffModel buffModel in __instance._buffDetail.GetActivatedBuffModelAll()) {
+			foreach (ModularSA modba in SkillScriptInitPatch.GetAllModbaFromBuffModel(buffModel)) {
+				if (modba.activationTiming != actevent) continue;
+				BUFF_UNIQUE_KEYWORD trigger = modba.keywordTrigger;
+				if (trigger != BUFF_UNIQUE_KEYWORD.None && trigger != keyword) continue;
+				modba.modsa_buffModel = buffModel;
+				modba.gainbuff_stack = stack;
+				modba.gainbuff_turn = turn;
+				modba.gainbuff_activeRound = activeRound;
+				modba.gainbuff_source = srcType;
+				modba.Enact(__instance, null, actionOrNull, null, actevent, timing);
+			}
+		}
 	}
 	
 }
