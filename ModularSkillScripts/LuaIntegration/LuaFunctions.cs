@@ -29,6 +29,8 @@ public sealed class LuaFunctions
 	public readonly LuaTable F_UnitSinModel_table;
 	public readonly Lua.LuaFunction[] F_TargetSinActionData;
 	public readonly LuaTable F_TargetSinActionData_table;
+	public readonly Lua.LuaFunction[] F_ResonanceManager;
+	public readonly LuaTable F_ResonanceManager_table;
 	public readonly Lua.LuaFunction[] F_EgoStockManager;
 	public readonly LuaTable F_EgoStockManager_table;
 
@@ -80,6 +82,11 @@ public sealed class LuaFunctions
 	  [
 		  new Lua.LuaFunction("CreateNew", TargetSinActionData_CreateNew),
 	  ];
+	  F_ResonanceManager =
+	  [
+		  new Lua.LuaFunction("GetAttributeResonance", ResonanceManager_GetAttributeResonance),
+		  new Lua.LuaFunction("GetAttributeResonanceSinActionList", ResonanceManager_GetAttributeResonanceSinActionList)
+	  ];
 	  F_EgoStockManager =
 	  [
 		  new Lua.LuaFunction("GetAttributeStockNumberByAttributeType", EgoStockManager_GetAttributeStockNumberByAttributeType),
@@ -94,6 +101,7 @@ public sealed class LuaFunctions
 	  F_ActionModel_table = InstantiateLuaTableForFunctions(F_ActionModel);
 	  F_UnitSinModel_table = InstantiateLuaTableForFunctions(F_UnitSinModel);
 	  F_TargetSinActionData_table = InstantiateLuaTableForFunctions(F_TargetSinActionData);
+	  F_ResonanceManager_table = InstantiateLuaTableForFunctions(F_ResonanceManager);
 	  F_EgoStockManager_table = InstantiateLuaTableForFunctions(F_EgoStockManager);
 	  
   }
@@ -410,6 +418,38 @@ public sealed class LuaFunctions
 		return new ValueTask<int>(1);
 	}
 	
+	public ValueTask<int> ResonanceManager_GetAttributeResonance(
+		LuaFunctionExecutionContext context,
+		Memory<LuaValue> buffer,
+		CancellationToken cancellationToken)
+	{
+		SinManager sinmanager_inst = Singleton<SinManager>.Instance;
+		SinManager.ResonanceManager res_manager = sinmanager_inst._resManager;
+		int faction = context.GetArgument<int>(0);
+		LuaAttributeType sinType = context.GetArgument<LuaAttributeType>(1);
+		buffer.Span[0] = res_manager.GetAttributeResonance((UNIT_FACTION)faction, sinType.ref_enum);
+		return new ValueTask<int>(1);
+	}
+	
+	public ValueTask<int> ResonanceManager_GetAttributeResonanceSinActionList(
+		LuaFunctionExecutionContext context,
+		Memory<LuaValue> buffer,
+		CancellationToken cancellationToken)
+	{
+		SinManager sinmanager_inst = Singleton<SinManager>.Instance;
+		SinManager.ResonanceManager res_manager = sinmanager_inst._resManager;
+		
+		LuaValue arg_0 = context.GetArgument(0);
+		if (arg_0.TryRead(out int faction)) {
+			LuaAttributeType sinType = context.GetArgument<LuaAttributeType>(1);
+			List<SinActionModel> sinAction_list = res_manager.GetAttributeResonanceList((UNIT_FACTION)faction, sinType.ref_enum);
+			buffer.Span[0] = sinAction_list.MakeTable();
+		} else if (arg_0.TryRead(out ActionModel action)) {
+			List<SinActionModel> sinAction_list = res_manager.GetAttributeResonanceList(action.ref_action);
+			buffer.Span[0] = sinAction_list.MakeTable();
+		}
+		return new ValueTask<int>(1);
+	}
 	
 	public ValueTask<int> EgoStockManager_GetAttributeStockNumberByAttributeType(
 		LuaFunctionExecutionContext context,

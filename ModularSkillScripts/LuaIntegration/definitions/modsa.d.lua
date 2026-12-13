@@ -108,7 +108,7 @@ function ModsaInterface:FetchSingleUnit(find_instruction) end
 function ModsaInterface:FetchUnitList(find_instruction) end
 
 ---@param targetModel UnitModel
----@param giver UnitModel
+---@param giver UnitModel (Can be null)
 ---@param bufKeyword BufKeyword
 ---@param stack integer
 ---@param turn integer
@@ -117,9 +117,24 @@ function ModsaInterface:FetchUnitList(find_instruction) end
 ---@return nil
 function ModsaInterface:Buf(targetModel, giver, bufKeyword, stack, turn, activeRound_list, bufPacket) end
 
+--- Can heal HP or MP.
+--- Healing MP will not use Action nor utilize info_overheal.
+---@param targetModel UnitModel
+---@param giver UnitModel (Can be null)
+---@param amount integer
+---@param healPacket HealPacket
+---@return nil
+function ModsaInterface:Heal(targetModel, giver, amount, healPacket) end
+
 --- Creates and returns a default BufPacket.
 ---@return BufPacket
+---@nodiscard
 function ModsaInterface.CreateBufPacket() end
+
+--- Creates and returns a default HealPacket.
+---@return HealPacket
+---@nodiscard
+function ModsaInterface.HealPacket() end
 
 --- Stores information and settings for ModsaInterface.Buf().
 ---@class BufPacket
@@ -129,21 +144,35 @@ function ModsaInterface.CreateBufPacket() end
 BufPacket = {}
 
 ---@alias BPModeAction
----| "normal"
+---| "normal" (Default)
 ---| "nullaction"
 ---| "oppoaction"
 
 ---@alias BPModeInfliction
----| "give"
+---| "give" (Default)
 ---| "remove"
 ---| "spend"
 
 ---@alias BPModeSource
----| "unit"
+---| "unit" (Default)
 ---| "skill"
 ---| "coin"
 ---| "buf"
 ---| "passive"
+
+
+--- Stores information and settings for ModsaInterface.Heal().
+---@class HealPacket
+---@field mode_action BPModeAction
+---@field mode_healType HPModeHealType
+---@field mode_source BPModeSource
+---@field info_methodOutput integer
+---@field info_overheal integer Only used by HP healing
+HealPacket = {}
+
+---@alias HPModeHealType
+---| "hp" (Default)
+---| "mp"
 
 --- Information Packet specific to Modular's ChangeTakeDamage TIMING.
 ---@class PacketChangeTakeDamage
@@ -638,12 +667,34 @@ function ActionModelManager.AddUniqueCutIn(uniqueCutIn, action) end
 ---@return nil
 function ActionModelManager.ReserveToCutInActionUntilStartRunBattle(reserveType, action, removeDuel) end
 
+--- Static Method Interface for ResonanceManager.
+---@class ResonanceManager
+ResonanceManager = {}
+
+---@param faction UnitFaction
+---@param sinType AttributeType
+---@return integer
+---@nodiscard
+function ResonanceManager.GetAttributeResonance(faction, sinType) end
+
+---* `ResonanceManager:GetAttributeResonanceSinActionList(faction, sinType)`
+---* `ResonanceManager:GetAttributeResonanceSinActionList(action)`
+---
+---@overload fun(action:ActionModel):SinActionModel[]
+---@param faction UnitFaction
+---@param sinType AttributeType
+---@return SinActionModel[]
+---@nodiscard
+function ResonanceManager.GetAttributeResonanceSinActionList(faction, sinType) end
+
 --- Static Method Interface for EgoStockManager.
 ---@class EgoStockManager
 EgoStockManager = {}
 
 ---@param faction UnitFaction
 ---@param sinType AttributeType
+---@return integer
+---@nodiscard
 function EgoStockManager.GetAttributeStockNumberByAttributeType(faction, sinType) end
 
 ---@param faction UnitFaction
@@ -690,11 +741,25 @@ function UnitModel:InstanceID() end
 ---@return UnitFaction
 function UnitModel:Faction() end
 
+---@return string
+function UnitModel:GetName() end
+
+---@return string
+function UnitModel:GetUniqueName() end
+
 ---@return integer
 function UnitModel:HP() end
 
 ---@return integer
 function UnitModel:MaxHP() end
+
+---@return integer
+---@nodiscard
+function UnitModel:MP() end
+
+---@return boolean
+---@nodiscard
+function UnitModel:HasMP() end
 
 ---@return integer
 ---@nodiscard
@@ -746,7 +811,30 @@ function UnitModel:BufCheckTurn(bufKeyword, main_only) end
 ---@param bufCategory BufCategory
 ---@param exception_keywords BufKeyword[]
 ---@return integer
+---@nodiscard
 function UnitModel:BufCheckTurnByCategory(bufCategory, exception_keywords) end
+
+---@param bufKeyword BufKeyword
+---@param timing EventTiming
+function UnitModel:DestroyBufByKeyword(bufKeyword, timing) end
+
+---@param bufCategory BufCategory
+---@param timing EventTiming
+function UnitModel:DestroyBufByCategory(bufCategory, timing) end
+
+---@param bufType BufType
+---@param timing EventTiming
+function UnitModel:DestroyBufByBufType(bufType, timing) end
+
+---@param bufKeyword BufKeyword
+---@param activeRound integer
+---@param timing EventTiming
+function UnitModel:ForceDestroyBufByKeyword(bufKeyword, activeRound, timing) end
+
+---@param bufCategory BufCategory
+---@param activeRound integer
+---@param timing EventTiming
+function UnitModel:ForceDestroyBufByCategory(bufCategory, activeRound, timing) end
 
 --- Damages another unit and returns a list of integer values.
 ---* [1] = The damage return value.
@@ -857,6 +945,7 @@ function UnitModel:AddPassive(passiveID, allow_duplicate) end
 function UnitModel:HasPassive(passiveID) end
 
 ---@class UnitDataModel
+---@field unitAttributeList UnitAttribute[]
 UnitDataModel = {}
 
 --- Checks if internal UnitDataModel reference is null.
@@ -878,12 +967,24 @@ function UnitDataModel:FetchAllSkillID() end
 
 --- Internally Stores a vanilla UnitStaticData.
 ---@class UnitStatic
+---@field unitKeywordStringList string[]
+---@field associationStringList string[]
+---@field skillKeywordStringList string[]
 UnitStatic = {}
 
 --- Checks if internal UnitStatic reference is null.
 ---@return boolean
 ---@nodiscard
 function UnitStatic:IsNull() end
+
+---@class UnitAttribute
+---@field skillID integer
+---@field skill_number integer
+UnitAttribute = {}
+
+--- Checks if internal UnitAttribute reference is null.
+---@return boolean
+function UnitAttribute:IsNull() end
 
 --- Internally Stores a vanilla PassiveModel.
 ---@class PassiveModel
@@ -908,14 +1009,25 @@ function PassiveModel:FetchAllModsa(fast_no_copy, check_active) end
 ---@class BufModel
 BufModel = {}
 
+---@alias BufType
+---| 0 NONE
+---| 1 POSITIVE
+---| 2 NEGATIVE
+---| 3 NEUTRAL
+
 --- Checks if internal BuffModel reference is null.
 ---@return boolean
 function BufModel:IsNull() end
 
---- Returns all of this thing's modsas.
----@param fast_no_copy boolean (Default = false)
----@return ModsaInterface[]
-function BufModel:FetchAllModsa(fast_no_copy) end
+---@param activeRound integer (Default = 0)
+---@return BufInfo
+---@nodiscard
+function BufModel:GetBufInfo(activeRound) end
+
+--- Returns the Stack depending on the given activeRound
+---@param activeRound integer
+---@return integer
+function BufModel:GetStack(activeRound) end
 
 --- Returns the Stack depending on the given activeRound
 ---@param activeRound integer
@@ -947,6 +1059,16 @@ function BufModel:CreateCategoryKeywordList() end
 ---@param sinType AttributeType
 ---@param overwrite_amount integer (Default: -1)
 function BufModel:TriggerBuf(victim, attacker, loseStack, loseTurn, timing, sinType, overwrite_amount) end
+
+--- Internally Stores a BuffInfo.
+---@class BufInfo
+---@field stack integer
+---@field turn integer
+---@field max_stack integer
+---@field max_turn integer
+---@field og_max_stack integer
+---@field og_max_turn integer
+BufInfo = {}
 
 --- Internally Stores a BattleDuelModel.
 ---@class DuelModel
@@ -1347,6 +1469,10 @@ function UnitView:FetchAppearance() end
 function UnitView:RefreshState() end
 
 function UnitView:RefreshEffects() end
+
+---@param appearance_ID string
+---@param isMain boolean Default = false
+function UnitView:ChangeAppearance(appearance_ID, isMain) end
 
 --- Internally Stores a vanilla CharacterAppearance.
 ---@class CharAppearance

@@ -437,7 +437,7 @@ public class TheWheel
 			if (!string.IsNullOrEmpty(option_desc)) {
 				RectTransform thisParent = optionText.GetComponent<RectTransform>();
 				//optionText = CreateOptionText(rect, option_desc, 45, new Vector2(0, 120.0f*icon_scale + 10.0f) + pos);
-				optionText = CreateOptionText(thisParent, option_desc, true, 40 * text_scale, new Vector2(0, -75.0f));
+				optionText = CreateOptionText(thisParent, option_desc, true, 40 * text_scale, new Vector2(0, -10.0f));
 				line.text2 = optionText;
 			}
 			

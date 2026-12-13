@@ -109,8 +109,8 @@ public partial class ModsaInterface
 	
 	[LuaMember("Buf")]
 	public void Buf(UnitModel targetModel, UnitModel giver, BufKeyword lua_bufKeyword, int stack, int turn, LuaTable activeRound_list, BufPacket bufPacket) {
-		BattleUnitModel targetModel_unit = targetModel?.ref_unitModel;
-		if (targetModel == null) return;
+		BattleUnitModel targetModel_unit = targetModel.ref_unitModel;
+		if (targetModel_unit == null) return;
 		
 		BattleUnitModel giver_unit = giver?.ref_unitModel;
 		BUFF_UNIQUE_KEYWORD buf_keyword = lua_bufKeyword.ref_buf_keyword;
@@ -197,12 +197,62 @@ public partial class ModsaInterface
 			
 		}
 	}
+	
+	[LuaMember("Heal")]
+	public void Heal(UnitModel targetModel, UnitModel? giver, int amount, HealPacket healPacket) {
+		healPacket.info_methodOutput = 0;
+		healPacket.info_overheal = 0;
+		
+		BattleUnitModel targetModel_unit = targetModel.ref_unitModel;
+		if (targetModel_unit == null) return;
+		
+		BattleUnitModel giver_unit = giver?.ref_unitModel;
+		BATTLE_EVENT_TIMING timing = ref_modsa.battleTiming;
+		
+		string mode_healType = healPacket.mode_healType;
+		string mode_source = healPacket.mode_source;
 
+		AbilityBase abilityBase = null;
+		switch (mode_source)
+		{
+			case "skill": abilityBase = ref_modsa.dummySkillAbility; break;
+			case "coin": abilityBase = ref_modsa.dummyCoinAbility; break;
+			case "passive": abilityBase = ref_modsa.dummyPassiveAbility; break;
+			case "buf": abilityBase = ref_modsa.modsa_buffModel._abilityList[0]; break;
+		}
+	
+		switch (mode_healType) {
+			case "hp": {
+				BattleActionModel action = ref_modsa.modsa_selfAction;
+				switch (healPacket.mode_action) {
+					case "nullaction": action = null; break;
+					case "oppoaction": action = ref_modsa.modsa_oppoAction; break;
+				}
+				if (abilityBase == null) {
+					healPacket.info_methodOutput = targetModel_unit.HealTargetHp(action, targetModel_unit, amount, ABILITY_SOURCE_TYPE.UNIT, timing, out healPacket.info_overheal);
+				} else {
+					healPacket.info_methodOutput = abilityBase.HealTargetHp(giver_unit, action, targetModel_unit, amount, timing, out healPacket.info_overheal);
+				}
+			} break;
+			case "mp": {
+				if (abilityBase == null) {
+					healPacket.info_methodOutput = targetModel_unit.HealTargetMp(targetModel_unit, amount, ABILITY_SOURCE_TYPE.UNIT, timing);
+				} else {
+					healPacket.info_methodOutput = abilityBase.HealTargetMp(giver_unit, targetModel_unit, amount, timing);
+				}
+			} break;
+		}
+	}
 
 	[LuaMember("CreateBufPacket")]
 	public static BufPacket CreateBufPacket() {
 		return new BufPacket();
 	}
+	[LuaMember("CreateHealPacket")]
+  public static HealPacket CreateHealPacket() {
+  	return new HealPacket();
+  }
+	
 	[LuaMember("FetchEventTiming")]
 	public EventTiming FetchEventTiming() {
 		return new EventTiming {
@@ -228,6 +278,25 @@ public partial class BufPacket
 	
 	[LuaMember("mode_source")]
 	public string mode_source = "unit";
+}
+
+[LuaObject]
+public partial class HealPacket
+{
+	[LuaMember("mode_action")]
+	public string mode_action = "normal";
+	
+	[LuaMember("mode_healType")]
+	public string mode_healType = "hp";
+	
+	[LuaMember("mode_source")]
+	public string mode_source = "unit";
+	
+	[LuaMember("info_methodOutput")]
+	public int info_methodOutput = 0;
+	
+	[LuaMember("info_overheal")]
+	public int info_overheal = 0;
 }
 
 [LuaObject]
@@ -284,11 +353,21 @@ public partial class UnitModel
 		set => ref_unitModel._participateOrder = value;
 	}
 	
+	[LuaMember("GetName")]
+	public string GetName() => ref_unitModel.GetName();
+	[LuaMember("GetUniqueName")]
+	public string GetUniqueName() => ref_unitModel.GetUniqueName();
+	
 	[LuaMember("HP")]
 	public int HPCheck() => ref_unitModel.Hp;
 	
 	[LuaMember("MaxHP")]
 	public int MaxHPCheck() => ref_unitModel.MaxHp;
+	
+	[LuaMember("MP")]
+	public int MPCheck() => ref_unitModel.Mp;
+	[LuaMember("HasMp")]
+	public bool HasMp() => ref_unitModel.HasMp();
 	
 	[LuaMember("Speed")]
 	public int Speed() => ref_unitModel.GetIntegerOfOriginSpeed();
@@ -396,6 +475,23 @@ public partial class UnitModel
 		Il2CppStructArray<BUFF_UNIQUE_KEYWORD> exception_struct = new(exception_list.ToArray());
 		return ref_unitModel.GetActivatedBuffTurn(bufCategory.ref_buf_category, exception_struct);
 	}
+	
+	[LuaMember("DestroyBufByKeyword")]
+	public void DestroyBufByCategory(BufKeyword bufKeyword, EventTiming timing) => ref_unitModel.DestroyBuff(bufKeyword.ref_buf_keyword, timing.ref_timing);
+	
+	[LuaMember("DestroyBufByCategory")]
+	public void DestroyBufByCategory(BufCategory bufCategory, EventTiming timing) => ref_unitModel.DestroyBuff(bufCategory.ref_buf_category, timing.ref_timing);
+	
+	[LuaMember("DestroyBufByBufType")]
+	public void DestroyBufByBufType(int bufType, EventTiming timing) => ref_unitModel.DestroyBuff((BUF_TYPE)bufType, timing.ref_timing);
+	
+	[LuaMember("ForceDestroyBufByKeyword")]
+	public void ForceDestroyBufByKeyword(BufKeyword bufKeyword, int activeRound, EventTiming timing) =>
+		ref_unitModel.ForceToDestroyBuff(bufKeyword.ref_buf_keyword, activeRound, timing.ref_timing);
+
+	[LuaMember("ForceDestroyBufByCategory")]
+	public void ForceDestroyBufByCategory(BufCategory bufCategory, int activeRound, EventTiming timing) =>
+		ref_unitModel.ForceToDestroyBuff(bufCategory.ref_buf_category, activeRound, timing.ref_timing);
 	
 	[LuaMember("GiveAbsHpDamage")]
 	public LuaTable GiveAbsHpDamage(UnitModel target, int value, EventTiming timing, DamageSourceType dmgSrcType, ActionModel? actionOrNull = null, LuaCoinModel? coinOrNull = null)
@@ -562,6 +658,17 @@ public partial class LuaUnitDataModel
 		}
 		return table;
 	}
+	
+	[LuaMember("unitAttributeList")]
+	public LuaTable unitAttributeList
+	{
+		get => ref_data._unitAttributeList.MakeTable();
+		set {
+			List<UnitAttribute> list = new();
+			list.UnpackTable(value);
+			ref_data._unitAttributeList = list;
+		}
+	}
 }
 
 [LuaObject]
@@ -573,6 +680,60 @@ public partial class LuaUnitStatic
 	[LuaMember("IsNull")]
 	public bool IsNull() => ref_data == null;
 	
+	[LuaMember("unitKeywordStringList")]
+	public LuaTable unitKeywordStringList
+	{
+		get => ref_data.unitKeywordList.MakeTable();
+		set {
+			List<string> list = new();
+			list.UnpackTable(value);
+			ref_data.unitKeywordList = list;
+		}
+	}
+	
+	[LuaMember("associationStringList")]
+	public LuaTable associationStringList
+	{
+		get => ref_data.associationList.MakeTable();
+		set {
+			List<string> list = new();
+			list.UnpackTable(value);
+			ref_data.associationList = list;
+		}
+	}
+	
+	[LuaMember("skillKeywordStringList")]
+	public LuaTable skillKeywordStringList
+	{
+		get => ref_data.skillKeywordList.MakeTable();
+		set {
+			List<string> list = new();
+			list.UnpackTable(value);
+			ref_data.skillKeywordList = list;
+		}
+	}
+}
+
+[LuaObject]
+public partial class LuaUnitAttribute
+{
+	public UnitAttribute ref_obj = null;
+	public LuaUnitAttribute(UnitAttribute x) => ref_obj = x;
+	
+	[LuaMember("IsNull")]
+	public bool IsNull() => ref_obj == null;
+	
+	[LuaMember("skillID")]
+	public int skillID {
+		get => ref_obj.skillId;
+		set => ref_obj.skillId = value;
+	}
+	
+	[LuaMember("skill_number")]
+	public int skill_number {
+		get => ref_obj.number;
+		set => ref_obj.number = value;
+	}
 }
 
 [LuaObject]
@@ -597,7 +758,14 @@ public partial class BufModel
 		}
 		return table;
 	}
-	
+
+	[LuaMember("GetBufInfo")]
+	public BufInfo GetBufInfo(int activeRound = 0) {
+		BuffInfo buffInfo = ref_buffModel.GetBuffInfo(activeRound);
+		if (buffInfo == null) return null;
+		return new BufInfo(buffInfo);
+	}
+
 	[LuaMember("GetStack")]
 	public int GetStack(int activeRound) {
 		return ref_buffModel.GetStack(activeRound);
@@ -661,6 +829,49 @@ public partial class BufModel
 			modsa.valueList[8] = sinType.KeywordToInt();
 			modsa.Enact(van_unit, null, null, null, actevent, van_timing);
 		}
+	}
+}
+
+[LuaObject]
+public partial class BufInfo
+{
+	public BuffInfo ref_obj = null;
+	public BufInfo(BuffInfo x) => ref_obj = x;
+
+	[LuaMember("stack")]
+	public int stack {
+		get => ref_obj._stack;
+		set => ref_obj._stack = value;
+	}
+	
+	[LuaMember("turn")]
+	public int turn {
+		get => ref_obj._turn;
+		set => ref_obj._turn = value;
+	}
+	
+	[LuaMember("max_stack")]
+	public int max_stack {
+		get => ref_obj._maxStack;
+		set => ref_obj._maxStack = value;
+	}
+	
+	[LuaMember("max_turn")]
+	public int max_turn {
+		get => ref_obj._maxTurn;
+		set => ref_obj._maxTurn = value;
+	}
+	
+	[LuaMember("og_max_stack")]
+	public int og_max_stack {
+		get => ref_obj._vanilaMaxStack;
+		set => ref_obj._vanilaMaxStack = value;
+	}
+	
+	[LuaMember("og_max_turn")]
+	public int og_max_turn {
+		get => ref_obj._vanilaMaxTurn;
+		set => ref_obj._vanilaMaxTurn = value;
 	}
 }
 
@@ -1911,6 +2122,11 @@ public partial class LuaUnitView
 	
 	[LuaMember("RefreshEffects")]
 	public void RefreshEffects() => ref_view.RefreshEffects();
+	
+	[LuaMember("ChangeAppearance")]
+	public void ChangeAppearance(string appearance_ID, bool isMain = false) {
+		ref_view.ChangeAppearance(appearance_ID, isMain);
+	}
 }
 
 [LuaObject]
@@ -1925,10 +2141,8 @@ public partial class LuaCharAppearance
 	[LuaMember("FetchTransform")]
 	public LuaUnityTransform FetchTransform() => new(ref_appear.transform);
 
-
 	[LuaMember("ChangeMotion")]
-	public void ChangeMotion(LuaMotionDetail mot, bool forcibly, int idx, bool isOverkill, bool muteSound)
-	{
+	public void ChangeMotion(LuaMotionDetail mot, bool forcibly, int idx, bool isOverkill, bool muteSound) {
 		ref_appear.ChangeMotion(mot.ref_enum, forcibly, idx, isOverkill, null, muteSound);
 	}
 }
