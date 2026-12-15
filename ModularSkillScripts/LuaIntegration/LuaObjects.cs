@@ -342,6 +342,12 @@ public partial class ModsaInterface
 		get => ref_modsa.lastFinalDmg;
 		set => ref_modsa.lastFinalDmg = value;
 	}
+	
+	[LuaMember("immortality")]
+	public bool immortality {
+		get => ref_modsa.immortality;
+		set => ref_modsa.immortality = value;
+	}
 }
 
 [LuaObject]

@@ -34,6 +34,7 @@ function ModularUtil.VisualRefreshAllSkillSlot() end
 ---@class ModsaInterface
 ---@field interactionTimer integer The timer for Modsa expiration. 0 is furthest, 10 is death.
 ---@field lastFinalDmg integer Given to some TIMINGs for damage taken.
+---@field immortality boolean Used by "Immortal" TIMING. Set to true to prevent death.
 ModsaInterface = {}
 
 --- Returns the requested modsa VALUE.
