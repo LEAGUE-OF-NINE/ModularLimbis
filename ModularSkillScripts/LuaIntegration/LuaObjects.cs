@@ -1682,7 +1682,10 @@ public partial class ActionModel
 	public LuaSinActionModel FetchMainTargetSinAction() => new(ref_action.GetMainTargetSinAction());
 	[LuaMember("FetchExpectedMainTargetSinAction")]
 	public static LuaSinActionModel FetchExpectedMainTargetSinAction(ModsaInterface modsa) => new(modsa.ref_modsa.modsa_expected_sinaction);
-	
+
+	[LuaMember("IsLastCoin")]
+	public bool IsLastCoin(LuaCoinModel coin) => ref_action.IsLastCoin(coin.ref_coin);
+
 }
 
 [LuaObject]

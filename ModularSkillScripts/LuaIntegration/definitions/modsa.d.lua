@@ -1211,6 +1211,11 @@ function ActionModel:FetchMainTargetSinAction() end
 ---@nodiscard
 function ActionModel.FetchExpectedMainTargetSinAction(modsa) end
 
+---@param coin CoinModel
+---@return boolean
+---@nodiscard
+function ActionModel.IsLastCoin(coin) end
+
 --- Internally Stores a TargetDataDetail.
 ---@class TargetDetail
 TargetDetail = {}
