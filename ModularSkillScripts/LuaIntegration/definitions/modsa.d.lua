@@ -114,7 +114,6 @@ function ModsaInterface:FetchUnitList(find_instruction) end
 ---@param turn integer
 ---@param activeRound_list integer[]
 ---@param bufPacket BufPacket
----@return nil
 function ModsaInterface:Buf(targetModel, giver, bufKeyword, stack, turn, activeRound_list, bufPacket) end
 
 --- Can heal HP or MP.
@@ -123,8 +122,16 @@ function ModsaInterface:Buf(targetModel, giver, bufKeyword, stack, turn, activeR
 ---@param giver UnitModel (Can be null)
 ---@param amount integer
 ---@param healPacket HealPacket
----@return nil
 function ModsaInterface:Heal(targetModel, giver, amount, healPacket) end
+
+--- Deal Bonus Damage.
+---@param targetModel UnitModel
+---@param giver UnitModel (Can be null)
+---@param amount integer
+---@param bonusDmgPacket BonusDmgPacket
+---@param atkType AtkType (Can be null)
+---@param sinType AttributeType (Can be null)
+function ModsaInterface:BonusDmg(targetModel, giver, amount, bonusDmgPacket, atkType, sinType) end
 
 --- Creates and returns a default BufPacket.
 ---@return BufPacket
@@ -134,7 +141,12 @@ function ModsaInterface.CreateBufPacket() end
 --- Creates and returns a default HealPacket.
 ---@return HealPacket
 ---@nodiscard
-function ModsaInterface.HealPacket() end
+function ModsaInterface.CreateHealPacket() end
+
+--- Creates and returns a default BonusDmgPacket.
+---@return BonusDmgPacket
+---@nodiscard
+function ModsaInterface.CreateBonusDmgPacket() end
 
 --- Stores information and settings for ModsaInterface.Buf().
 ---@class BufPacket
@@ -169,6 +181,20 @@ BufPacket = {}
 ---@field info_methodOutput integer
 ---@field info_overheal integer Only used by HP healing
 HealPacket = {}
+
+--- Stores information and settings for ModsaInterface.BonusDmg().
+---@class BonusDmgPacket
+---@field mode_source BPModeSource (Default = unit)
+---@field dmgSrcType DamageSourceType (Default = DAMAGE_SOURCE_TYPE.SYSTEM)
+---@field action ActionModel (Default = nil)
+---@field coin CoinModel (Default = nil)
+---@field bufKeyword BufKeyword (Default = BUFF_UNIQUE_KEYWORD.None)
+---@field isWinDuel boolean (Default = false)
+---@field info_methodOutput integer
+---@field info_dmg integer
+---@field info_realHpDmg integer
+---@field info_shieldDmg integer
+BonusDmgPacket = {}
 
 ---@alias HPModeHealType
 ---| "hp" (Default)

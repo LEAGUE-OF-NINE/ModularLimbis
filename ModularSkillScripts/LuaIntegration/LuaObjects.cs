@@ -243,15 +243,86 @@ public partial class ModsaInterface
 			} break;
 		}
 	}
+	
+	[LuaMember("BonusDmg")]
+	public void BonusDmg(UnitModel targetModel, UnitModel? giver, int amount, BonusDmgPacket packet, LuaAtkType? lua_atkType, LuaAttributeType? lua_sinType) {
+		packet.info_methodOutput = 0;
+		packet.info_dmg = 0;
+		packet.info_realHpDmg = 0;
+		packet.info_shieldDmg = 0;
+
+		if (targetModel.IsNull()) return;
+		BattleUnitModel targetModel_unit = targetModel.ref_unitModel;
+		
+		BattleUnitModel giver_unit = giver?.ref_unitModel;
+		BATTLE_EVENT_TIMING timing = ref_modsa.battleTiming;
+		
+		string mode_source = packet.mode_source;
+		ATK_BEHAVIOUR atkType = lua_atkType?.ref_enum ?? ATK_BEHAVIOUR.NONE;
+		ATTRIBUTE_TYPE sinType = lua_sinType?.ref_enum ?? ATTRIBUTE_TYPE.NONE;
+		DAMAGE_SOURCE_TYPE dmgSrcType = packet.dmgSrcType.ref_dmgSrcType;
+		BUFF_UNIQUE_KEYWORD bufKeyword = packet.bufKeyword.ref_buf_keyword;
+
+		AbilityBase abilityBase = null;
+		switch (mode_source)
+		{
+			case "skill": abilityBase = ref_modsa.dummySkillAbility; break;
+			case "coin": abilityBase = ref_modsa.dummyCoinAbility; break;
+			case "passive": abilityBase = ref_modsa.dummyPassiveAbility; break;
+			case "buf": abilityBase = ref_modsa.modsa_buffModel._abilityList[0]; break;
+		}
+		
+		BattleActionModel action = null;
+		if (packet.action != null) action = packet.action.ref_action;
+		CoinModel coin = null;
+		if (packet.coin != null) coin = packet.coin.ref_coin;
+		
+		if (giver_unit != null && bufKeyword == BUFF_UNIQUE_KEYWORD.None) {
+			packet.info_methodOutput = giver_unit.GiveHpDamage(action, coin, targetModel_unit, amount, out packet.info_dmg, out packet.info_realHpDmg,
+				sinType, atkType, timing, dmgSrcType, packet.isWinDuel, packet.isCritical, abilityBase);
+		}
+		else {
+			packet.info_methodOutput = targetModel_unit.TakeHpDamage(action, coin, giver_unit, amount, out packet.info_dmg, out packet.info_realHpDmg,
+				sinType, atkType, timing, dmgSrcType, packet.isWinDuel, packet.isCritical, abilityBase, bufKeyword);
+		}
+		
+		/*if (abilityBase == null) {
+			if (giver_unit != null)
+			{
+				if (atkType == ATK_BEHAVIOUR.NONE && sinType == ATTRIBUTE_TYPE.NONE) {
+					packet.info_methodOutput = giver_unit.GiveAbsHpDamage(targetModel_unit, amount, out packet.info_hpDmg, out packet.info_shieldDmg, timing, dmgSrcType, action, coin);
+				}
+				else if (atkType != ATK_BEHAVIOUR.NONE && sinType != ATTRIBUTE_TYPE.NONE) {
+					packet.info_methodOutput = giver_unit.GiveHpDamageAppliedAttributeAndAtkResist(targetModel_unit, amount,
+						out packet.info_hpDmg, sinType, atkType, timing, dmgSrcType, action, coin);
+				}
+				else if (atkType != ATK_BEHAVIOUR.NONE)
+				{
+					packet.info_methodOutput = giver_unit.GiveHpDamageAppliedAtkResist(targetModel_unit, amount,
+						out packet.info_hpDmg, atkType, timing, dmgSrcType, action, coin);
+				}else if (sinType != ATTRIBUTE_TYPE.NONE)
+				{
+					packet.info_methodOutput = giver_unit.GiveHpDamageAppliedAttributeResist(targetModel_unit, amount,
+						out packet.info_hpDmg, atkType, timing, dmgSrcType, action, coin);
+				}
+				
+			}
+			else
+			{
+				targetModel_unit.TakeHpDamage(action, coin, giver_unit, amount, out packet.info_hpDmg, out packet.info_hpDmg,
+					sinType, atkType, timing, dmgSrcType, false, false, abilityBase);
+			}
+		} else {
+			healPacket.info_methodOutput = abilityBase.HealTargetHp(giver_unit, action, targetModel_unit, amount, timing, out healPacket.info_overheal);
+		}*/
+	}
 
 	[LuaMember("CreateBufPacket")]
-	public static BufPacket CreateBufPacket() {
-		return new BufPacket();
-	}
+	public static BufPacket CreateBufPacket() => new();
 	[LuaMember("CreateHealPacket")]
-  public static HealPacket CreateHealPacket() {
-  	return new HealPacket();
-  }
+  public static HealPacket CreateHealPacket() => new();
+	[LuaMember("CreateBonusDmgPacket")]
+	public static BonusDmgPacket CreateBonusDmgPacket() => new();
 	
 	[LuaMember("FetchEventTiming")]
 	public EventTiming FetchEventTiming() {
@@ -297,6 +368,44 @@ public partial class HealPacket
 	
 	[LuaMember("info_overheal")]
 	public int info_overheal = 0;
+}
+
+[LuaObject]
+public partial class BonusDmgPacket
+{
+	[LuaMember("mode_source")]
+	public string mode_source = "unit";
+	
+	[LuaMember("dmgSrcType")]
+	public LuaDamageSourceType dmgSrcType = LuaDamageSourceType.CreateFromString("SYSTEM");
+	
+	[LuaMember("action")]
+	public ActionModel action = null;
+	
+	[LuaMember("coin")]
+	public LuaCoinModel coin = null;
+	
+	[LuaMember("bufKeyword")]
+	public BufKeyword bufKeyword = BufKeyword.CreateFromString("None");
+
+	[LuaMember("isWinDuel")]
+	public bool isWinDuel = false;
+
+	[LuaMember("isCritical")]
+	public bool isCritical = false;
+	
+	[LuaMember("info_methodOutput")]
+	public int info_methodOutput = 0;
+	
+	[LuaMember("info_dmg")]
+	public int info_dmg = 0;
+	
+	[LuaMember("info_realHpDmg")]
+	public int info_realHpDmg = 0;
+	
+	[LuaMember("info_shieldDmg")]
+	public int info_shieldDmg = 0;
+	
 }
 
 [LuaObject]
@@ -494,7 +603,7 @@ public partial class UnitModel
 		ref_unitModel.ForceToDestroyBuff(bufCategory.ref_buf_category, activeRound, timing.ref_timing);
 	
 	[LuaMember("GiveAbsHpDamage")]
-	public LuaTable GiveAbsHpDamage(UnitModel target, int value, EventTiming timing, DamageSourceType dmgSrcType, ActionModel? actionOrNull = null, LuaCoinModel? coinOrNull = null)
+	public LuaTable GiveAbsHpDamage(UnitModel target, int value, EventTiming timing, LuaDamageSourceType dmgSrcType, ActionModel? actionOrNull = null, LuaCoinModel? coinOrNull = null)
 	{
 		int dmg_return = ref_unitModel.GiveAbsHpDamage(target.ref_unitModel, value, out int hpDamage, out int damageToShield, timing.ref_timing, dmgSrcType.ref_dmgSrcType,
 			actionOrNull?.ref_action, coinOrNull?.ref_coin);
@@ -509,7 +618,7 @@ public partial class UnitModel
 	}
 	
 	[LuaMember("TakeAbsHpDamage")]
-	public LuaTable TakeAbsHpDamage(UnitModel? attackerOrNull, int value, EventTiming timing, DamageSourceType dmgSrcType,
+	public LuaTable TakeAbsHpDamage(UnitModel? attackerOrNull, int value, EventTiming timing, LuaDamageSourceType dmgSrcType,
 		ActionModel? actionOrNull = null, LuaCoinModel? coinOrNull = null,
 		LuaTable? relatedUnits_table = null, BufKeyword? bufKeyword = null,
 		bool? deactivePassedBreakSection = false, bool? ignoreShield = false, bool? ignorePassedBreakSection = false)
@@ -1091,13 +1200,13 @@ public partial class EventTiming
 }
 
 [LuaObject]
-public partial class DamageSourceType
+public partial class LuaDamageSourceType
 {
 	public DAMAGE_SOURCE_TYPE ref_dmgSrcType = DAMAGE_SOURCE_TYPE.NONE;
 	
 	[LuaMember("CreateFromString")]
-	public static DamageSourceType CreateFromString(string s) {
-		DamageSourceType new_self = new();
+	public static LuaDamageSourceType CreateFromString(string s) {
+		LuaDamageSourceType new_self = new();
 		if (Enum.TryParse(s, true, out DAMAGE_SOURCE_TYPE result)) {
 			new_self.ref_dmgSrcType = result;
 		}
@@ -1105,8 +1214,8 @@ public partial class DamageSourceType
 	}
 	
 	[LuaMember("CreateFromInt")]
-	public static DamageSourceType CreateFromInt(int integ) {
-		return new DamageSourceType {
+	public static LuaDamageSourceType CreateFromInt(int integ) {
+		return new LuaDamageSourceType {
 			ref_dmgSrcType = (DAMAGE_SOURCE_TYPE)integ
 		};
 	}
@@ -2313,8 +2422,8 @@ public partial class PacketChangeTakeDamage
 	}
 	
 	[LuaMember("FetchDmgSrcType")]
-	public DamageSourceType FetchDmgSrcType() {
-		return new DamageSourceType {
+	public LuaDamageSourceType FetchDmgSrcType() {
+		return new LuaDamageSourceType {
 			ref_dmgSrcType = dmgSrcType
 		};
 	}

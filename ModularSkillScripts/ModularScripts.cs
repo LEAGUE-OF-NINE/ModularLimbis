@@ -1395,7 +1395,7 @@ public class ModularSA : Il2CppSystem.Object
 		state.Environment["BufCategory"] = new BufCategory();
 		state.Environment["ActionModelManager"] = new LuaActionModelManager();
 		state.Environment["EventTiming"] = new EventTiming();
-		state.Environment["DamageSourceType"] = new DamageSourceType();
+		state.Environment["LuaDamageSourceType"] = new LuaDamageSourceType();
 		state.Environment["AbilitySourceType"] = new AbilitySourceType();
 		state.Environment["ReserveCutInActionType"] = new ReserveCutInActionType();
 		state.Environment["SkillTargetType"] = new LuaSkillTargetType();
