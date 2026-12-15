@@ -336,6 +336,12 @@ public partial class ModsaInterface
 		get => ref_modsa.interactionTimer;
 		set => ref_modsa.interactionTimer = value;
 	}
+	
+	[LuaMember("lastFinalDmg")]
+	public int lastFinalDmg {
+		get => ref_modsa.lastFinalDmg;
+		set => ref_modsa.lastFinalDmg = value;
+	}
 }
 
 [LuaObject]
