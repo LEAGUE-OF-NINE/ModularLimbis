@@ -793,6 +793,26 @@ function UnitModel:HasMP() end
 ---@nodiscard
 function UnitModel:Speed() end
 
+---@return boolean
+---@nodiscard
+function UnitModel:IsDead() end
+
+---@return boolean
+---@nodiscard
+function UnitModel:IsFakeDead() end
+
+---@return boolean
+---@nodiscard
+function UnitModel:IsDeadThisTurn() end
+
+---@return boolean
+---@nodiscard
+function UnitModel:IsBreak() end
+
+---@return boolean
+---@nodiscard
+function UnitModel:IsForcelyBreak() end
+
 function UnitModel:RefreshSpeed() end
 
 function UnitModel:RefreshState() end

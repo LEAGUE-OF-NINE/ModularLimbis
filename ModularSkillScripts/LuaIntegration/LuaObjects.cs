@@ -493,6 +493,18 @@ public partial class UnitModel
 	[LuaMember("Speed")]
 	public int Speed() => ref_unitModel.GetIntegerOfOriginSpeed();
 	
+	[LuaMember("IsDead")]
+	public bool IsDead() => ref_unitModel.IsDead();
+	[LuaMember("IsFakeDead")]
+	public bool IsFakeDead() => ref_unitModel.IsFakeDead();
+	[LuaMember("IsDeadThisTurn")]
+	public bool IsDeadThisTurn() => ref_unitModel.IsDeadThisTurn();
+	
+	[LuaMember("IsBreak")]
+	public bool IsBreak() => ref_unitModel.IsBreak();
+	[LuaMember("IsForcelyBreak")]
+	public bool IsForcelyBreak() => ref_unitModel.IsForcelyBreak();
+	
 	[LuaMember("RefreshSpeed")]
 	public void RefreshSpeed() => ref_unitModel.RefreshSpeed();
 	[LuaMember("RefreshState")]
