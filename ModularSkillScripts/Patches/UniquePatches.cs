@@ -115,6 +115,26 @@ public class UniquePatches
 		return success;
 	}
 
+	public static readonly System.Collections.Generic.Dictionary<BUFF_UNIQUE_KEYWORD, BUFF_UNIQUE_KEYWORD> buffEffectDict = [];
+
+	[HarmonyPatch(typeof(BattleEffectManager), nameof(BattleEffectManager.GetEffect_AbilitySource))]
+	[HarmonyPrefix]
+	public static void BattleEffectManager_Prefix_GetEffect_AbilitySource(BattleEffectManager __instance, BUFF_UNIQUE_KEYWORD keyword)
+	{
+		foreach (BUFF_UNIQUE_KEYWORD inputKeyword in buffEffectDict.Keys)
+		{
+			if (inputKeyword == keyword && __instance.GetEffect_Ability(inputKeyword) == null && buffEffectDict.TryGetValue(inputKeyword, out BUFF_UNIQUE_KEYWORD effectKeyword))
+			{
+				Effect_Ability copiedEffect = new()
+				{
+					keyword = inputKeyword,
+					effectObj = __instance.GetEffect_Ability(effectKeyword).effectObj
+				};
+				__instance.battleEffectList.Effects_Ability.Add(copiedEffect);
+			}
+		}
+	}
+
 	public static void VisualUpdateForSpecial()
 	{
 		BattleObjectManager objManager = SingletonBehavior<BattleObjectManager>.Instance;
