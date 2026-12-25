@@ -1,6 +1,5 @@
-using System;
-using UnityEngine;
-using UnityEngine.Rendering;
+using Lethe.EnumInjections;
+using ModularSkillScripts.Patches;
 
 namespace ModularSkillScripts.Consequence;
 
@@ -8,6 +7,20 @@ public class ConsequenceEffectAbility : IModularConsequence
 {
 	public void ExecuteConsequence(ModularSA modular, string section, string circledSection, string[] circles)
 	{
+		if (modular.modsa_buffModel == null) return;
+		BUFF_UNIQUE_KEYWORD keyword = modular.modsa_buffModel.GetMainKeyword();
+		bool add = modular.GetBoolFromParamString(circles[0]);
+		if (!add)
+		{
+			UniquePatches.buffEffectDict.Remove(keyword);
+		}
+		else if (!UniquePatches.buffEffectDict.ContainsKey(keyword))
+		{
+			BUFF_UNIQUE_KEYWORD effectKeyword = CustomBuffs.ParseBuffUniqueKeyword(circles[1]);
+			UniquePatches.buffEffectDict.Add(keyword, effectKeyword);
+		}
+
+		/*
 		if (modular.modsa_buffModel == null) return;
 
 		BUFF_UNIQUE_KEYWORD keyword = modular.modsa_buffModel.GetMainKeyword();
@@ -21,8 +34,8 @@ public class ConsequenceEffectAbility : IModularConsequence
 				Effect_Ability ability = effect.TryCast<Effect_Ability>();
 				if (ability != null && ability.keyword == keyword)
 				{
-						effectAbility = ability;
-						break;
+					effectAbility = ability;
+					break;
 				}
 			}
 
@@ -58,10 +71,11 @@ public class ConsequenceEffectAbility : IModularConsequence
 			}
 			else if (!addOrRemove && effectAbility != null)
 			{
-					effectAbility.effectObj.active = false;
-					effectAbility.effectObj = null;
-					unitView._effects.Remove(effectAbility);
+				effectAbility.effectObj.active = false;
+				effectAbility.effectObj = null;
+				unitView._effects.Remove(effectAbility);
 			}
 		}
+		*/
 	}
 }

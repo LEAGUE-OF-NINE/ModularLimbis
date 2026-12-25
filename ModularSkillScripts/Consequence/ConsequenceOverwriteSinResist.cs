@@ -1,8 +1,8 @@
 using System;
 
-namespace ModularSkillScripts.Acquirer;
+namespace ModularSkillScripts.Consequence;
 
-public class ConsequenceOverwriteAtkResist : IModularConsequence
+public class ConsequenceOverwriteSinResist : IModularConsequence
 {
     public void ExecuteConsequence(ModularSA modular, string section, string circledSection, string[] circles)
     {
@@ -14,18 +14,18 @@ public class ConsequenceOverwriteAtkResist : IModularConsequence
         bool defaultLimit = false;
         if (circles.Length > 4) defaultLimit = true;
 
-        ATK_BEHAVIOUR atkType;
-        Enum.TryParse(circles[1], true, out atkType);
+        ATTRIBUTE_TYPE attrType;
+        Enum.TryParse(circles[1], true, out attrType);
         float resist = rest / 100f;
 
-        // MainClass.Logg.LogInfo("atkType: " + atkType + " ; resVal: " + resist);
+        // MainClass.Logg.LogInfo("sinType: " + attrType + " ; resVal: " + resist);
 
         foreach (BattleUnitModel targetModel in modelList)
         {
-            var currentRes = targetModel._resistDetail._atkResist;
+            var currentRes = targetModel._resistDetail._attributeResist;
             foreach (var res in currentRes)
             {
-                if (res.Type == atkType)
+                if (res.Type == attrType)
                 {
                     if (Meth)
                     res.value += resist;
