@@ -248,7 +248,7 @@ public class ModularSA : Il2CppSystem.Object
 	public MOTION_DETAIL modsa_motionDetail = MOTION_DETAIL.Default;
 	public bool EXPECTED = false;
 	public SinActionModel modsa_expected_sinaction = null;
-
+	public BattleLog_Parrying modsa_battleLogParrying = null;
 	public void ResetAdders()
 	{
 		coinScaleAdder = 0;
@@ -318,6 +318,9 @@ public class ModularSA : Il2CppSystem.Object
 
 	private bool _fullStop = false;
 	public BATTLE_EVENT_TIMING battleTiming = BATTLE_EVENT_TIMING.NONE;
+	public int lastSinSlotIndex = 0;
+	public SEPIRA duranteKeyword_Trigger = SEPIRA.NONE;
+	public SEPIRA duranteKeyword_Triggered = SEPIRA.NONE;
 
 	public void Enact(BattleUnitModel unitModel, SkillModel skillModel_inst, BattleActionModel selfAction, BattleActionModel oppoAction, int actevent, BATTLE_EVENT_TIMING timing)
 	{
@@ -1122,6 +1125,8 @@ public class ModularSA : Il2CppSystem.Object
 					if (!Enum.TryParse(circle_1, true, out KeyCode parsedKey)) parsedKey = KeyCode.LeftControl;
 					SpecialKey = parsedKey;
 					MainClass.LogModular("Parsed key and set to SpecialKey: " + SpecialKey.ToString());
+					if (!Enum.TryParse(circle_1, true, out SEPIRA duranteTrigger)) duranteTrigger = SEPIRA.NONE;
+					duranteKeyword_Trigger = duranteTrigger;
 				}
 				else if (circle_0 == "SpecialAction")
 				{
@@ -1130,6 +1135,14 @@ public class ModularSA : Il2CppSystem.Object
 				else if (circle_0 == "OnGainBuff")
 				{
 					MainClass.LogModular("OnGainBuff with no parsed keyword, default to None");
+				}
+				else if (circle_0 == "OnActivateDurante")
+				{
+					MainClass.LogModular("OnActivateDurante with no parsed keyword, default to NONE");
+				}
+				else if (circle_0 == "AfterDuranteAnim")
+				{
+					MainClass.LogModular("AfterDuranteAnim with no parsed keyword, default to NONE");
 				}
 				//else if (circle_0 == "ChangeTakeDamage")
 				//{
