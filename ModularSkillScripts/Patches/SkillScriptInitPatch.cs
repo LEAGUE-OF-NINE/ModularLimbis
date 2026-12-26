@@ -14,6 +14,8 @@ using SD;
 using Utils;
 using static BattleUI.Abnormality.AbnormalityPartSkills;
 using static MirrorDungeonSelectThemeUIPanel.UIResources;
+using BattleUI;
+using BattleUI.Operation;
 
 namespace ModularSkillScripts.Patches;
 
@@ -5417,10 +5419,1094 @@ public class CoroutineRunner : UnityEngine.MonoBehaviour
 		__result = true;
 	}
 	
-	
-	
-	
-	
-	
-	
+	[HarmonyPatch(typeof(StageController), nameof(StageController.StartRoundAfterAbnormalityChoice_UI))]
+    [HarmonyPrefix]
+    public static void Prefix_StageController_FixedUpdate(StageController __instance)
+    {
+		List<BattleUnitModel> unitList = SingletonBehavior<BattleObjectManager>.Instance.GetModelList();
+		int actevent = MainClass.timingDict["WaitCommand"];
+		List<BattleActionModel> bamList = Singleton<BattleActionModelManager>.Instance.GetActionList();
+
+		bool refreshState = false;
+		foreach (BattleUnitModel unit in unitList)
+		{
+			foreach (PassiveModel passiveModel in unit._passiveDetail.PassiveList)
+			{
+				if (!passiveModel.CheckActiveCondition()) continue;
+				long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+				if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+				foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+				{
+					modpa.modsa_passiveModel = passiveModel;
+					modpa.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+					refreshState = true;
+				}
+			}
+
+			foreach (PassiveModel passiveModel in unit._passiveDetail.EgoPassiveList)
+			{
+				if (!passiveModel.CheckActiveCondition()) continue;
+				long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+				if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+				foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+				{
+					modpa.modsa_passiveModel = passiveModel;
+					modpa.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+					refreshState = true;
+				}
+			}
+
+			foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+			{
+				long buffmodel_intlong = buffModel.Pointer.ToInt64();
+				if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+				foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+				{
+					modba.modsa_buffModel = buffModel;
+					modba.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+					refreshState = true;
+				}
+			}
+		}
+		
+		foreach(BattleActionModel bam in bamList)
+		{
+			SkillModel skill = bam.Skill;
+			if (skill == null) continue;
+			long intLong = skill.Pointer.ToInt64();
+			if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong))
+			{
+				foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong])
+				{
+					modsa.Enact(bam._model, skill, bam, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+					refreshState = true;
+				}
+			}
+		}
+
+		if (refreshState) UniquePatches.VisualUpdateForSpecial();
+    }
+
+	[HarmonyPatch(typeof(SinActionModel), nameof(SinActionModel.DeSelectSin))]
+    [HarmonyPostfix]
+    public static void Postfix_SinActionModel_DeSelectSin(SinActionModel __instance)
+    {
+        // try
+        // {
+        //     SingletonBehavior<BattleUIRoot>.Instance?.NewOperationController?.GetSinActionSlot(sam)?._firstSinSlot?._effectManager?._skillEffectList?.Clear();
+        //     SingletonBehavior<BattleUIRoot>.Instance?.NewOperationController?.GetSinActionSlot(sam)?._secondSinSlot?._effectManager?._skillEffectList?.Clear();
+        // }
+        // catch { }
+        // List<BattleUnitModel> unitList = SingletonBehavior<BattleObjectManager>.Instance.GetModelList();
+        int actevent = MainClass.timingDict["OnDeselectSin"];
+        // MTCustomScripts.Main.lastSinSlotIndex = __instance.GetSlotIndex();
+        BattleUnitModel sourceUnit = __instance._unitModel;
+
+        bool refreshState = false;
+
+        SkillModel skillModel = __instance?._currentBattleAction?._skill;
+        if (skillModel != null)
+        {
+            long skillmodel_intlong = skillModel.Pointer.ToInt64();
+            if (SkillScriptInitPatch.modsaDict.ContainsKey(skillmodel_intlong))
+            {
+                foreach (ModularSA modsa in SkillScriptInitPatch.modsaDict[skillmodel_intlong].ToArray())
+                {
+					modsa.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modsa.Enact(sourceUnit, skillModel, __instance?._currentBattleAction, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+
+        if (sourceUnit != null)
+        {
+            foreach (PassiveModel passiveModel in sourceUnit._passiveDetail.PassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    modpa.modsa_passiveModel = passiveModel;
+					modpa.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modpa.Enact(sourceUnit, __instance?._currentBattleAction?._skill, __instance?._currentBattleAction, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (PassiveModel passiveModel in sourceUnit._passiveDetail.EgoPassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    modpa.modsa_passiveModel = passiveModel;
+					modpa.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modpa.Enact(sourceUnit, __instance?._currentBattleAction?._skill, __instance?._currentBattleAction, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (BuffModel buffModel in sourceUnit._buffDetail.GetActivatedBuffModelAll())
+            {
+                long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                {
+                    modba.modsa_buffModel = buffModel;
+					modba.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modba.Enact(sourceUnit, __instance?._currentBattleAction?._skill, __instance?._currentBattleAction, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+
+        actevent = MainClass.timingDict["OnDeselectSinGlobal"];
+
+        List<BattleUnitModel> unitList = SingletonBehavior<BattleObjectManager>.Instance.GetModelList();
+        List<BattleActionModel> bamList = Singleton<BattleActionModelManager>.Instance.GetActionList();
+        foreach (BattleUnitModel unit in unitList)
+        {
+            foreach (PassiveModel passiveModel in unit._passiveDetail.PassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    if (modpa.activationTiming != actevent) continue;
+                    
+                    modpa.modsa_passiveModel = passiveModel;
+					modpa.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modpa.Enact(unit, null, null, __instance?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (PassiveModel passiveModel in unit._passiveDetail.EgoPassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    if (modpa.activationTiming != actevent) continue;
+
+                    modpa.modsa_passiveModel = passiveModel;
+					modpa.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modpa.Enact(unit, null, null, __instance?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+            {
+                long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                {
+                    if (modba.activationTiming != actevent) continue;
+
+                    modba.modsa_buffModel = buffModel;
+					modba.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modba.Enact(unit, null, null, __instance?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+        
+        foreach(BattleActionModel bam in bamList)
+        {
+            SkillModel skill = bam.Skill;
+            if (skill == null) continue;
+            long intLong = skill.Pointer.ToInt64();
+            if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong))
+            {
+                foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong])
+                {
+                    if (modsa.activationTiming != actevent) continue;
+					modsa.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modsa.Enact(bam._model, skill, bam, __instance?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+
+        if (refreshState) UniquePatches.VisualUpdateForSpecial();
+    }
+
+    [HarmonyPatch(typeof(SinActionModel), nameof(SinActionModel.SelectSin), new Type[]{typeof(UnitSinModel), typeof(SinActionModel)})]
+    [HarmonyPostfix]
+    public static void Postfix_SinActionModel_SelectSinOne(UnitSinModel sin, SinActionModel targetSinAction, SinActionModel __instance)
+    {
+        BattleUnitModel selector = __instance?._unitModel;
+        BattleUnitModel target = targetSinAction?._unitModel;
+
+        bool refreshState = false;
+
+        if (selector != null)
+        {
+            int actevent_OnSlotSelectsTarget = MainClass.timingDict["OnSlotSelectsTarget"];
+            SkillModel skillModel = __instance?._currentBattleAction?._skill;
+            if (skillModel != null)
+            {
+                long skillmodel_intlong = skillModel.Pointer.ToInt64();
+                if (SkillScriptInitPatch.modsaDict.ContainsKey(skillmodel_intlong))
+                {
+                    foreach (ModularSA modsa in SkillScriptInitPatch.modsaDict[skillmodel_intlong].ToArray())
+                    {
+						modsa.lastSinSlotIndex = __instance.GetSlotIndex();
+                        modsa.Enact(selector, skillModel, __instance._currentBattleAction, targetSinAction?._currentBattleAction, actevent_OnSlotSelectsTarget, BATTLE_EVENT_TIMING.NONE);
+                        refreshState = true;
+                    }
+                }
+            }
+
+            foreach (PassiveModel passiveModel in selector._passiveDetail.PassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+					modpa.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(selector, skillModel, __instance._currentBattleAction, targetSinAction?._currentBattleAction, actevent_OnSlotSelectsTarget, BATTLE_EVENT_TIMING.NONE);
+                    refreshState = true;
+                }
+            }
+
+            foreach (PassiveModel passiveModel in selector._passiveDetail.EgoPassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+					modpa.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(selector, skillModel, __instance._currentBattleAction, targetSinAction?._currentBattleAction, actevent_OnSlotSelectsTarget, BATTLE_EVENT_TIMING.NONE);
+                    refreshState = true;
+                }
+            }
+
+            foreach (BuffModel buffModel in selector._buffDetail.GetActivatedBuffModelAll())
+            {
+                long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                {
+					modba.lastSinSlotIndex = __instance.GetSlotIndex();
+                    modba.modsa_buffModel = buffModel;
+                    modba.Enact(selector, skillModel, __instance._currentBattleAction, targetSinAction?._currentBattleAction, actevent_OnSlotSelectsTarget, BATTLE_EVENT_TIMING.NONE);
+                    refreshState = true;
+                }
+            }
+        }
+
+        if (target != null)
+        {
+            int actevent_OnSlotSelectedAsTarget = MainClass.timingDict["OnSlotSelectedAsTarget"];
+            SkillModel skillModel = targetSinAction?._currentBattleAction?._skill;
+            if (skillModel != null)
+            {
+                long skillmodel_intlong = skillModel.Pointer.ToInt64();
+                if (SkillScriptInitPatch.modsaDict.ContainsKey(skillmodel_intlong))
+                {
+                    foreach (ModularSA modsa in SkillScriptInitPatch.modsaDict[skillmodel_intlong].ToArray())
+                    {
+                        modsa.Enact(target, skillModel, targetSinAction._currentBattleAction, __instance._currentBattleAction, actevent_OnSlotSelectedAsTarget, BATTLE_EVENT_TIMING.NONE);
+                        refreshState = true;
+                    }
+                }
+            }
+
+            foreach (PassiveModel passiveModel in target._passiveDetail.PassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(target, skillModel, targetSinAction?._currentBattleAction, __instance._currentBattleAction, actevent_OnSlotSelectedAsTarget, BATTLE_EVENT_TIMING.NONE);
+                    refreshState = true;
+                }
+            }
+
+            foreach (PassiveModel passiveModel in target._passiveDetail.EgoPassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(target, skillModel, targetSinAction?._currentBattleAction, __instance._currentBattleAction, actevent_OnSlotSelectedAsTarget, BATTLE_EVENT_TIMING.NONE);
+                    refreshState = true;
+                }
+            }
+
+            foreach (BuffModel buffModel in target._buffDetail.GetActivatedBuffModelAll())
+            {
+                long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                {
+                    modba.modsa_buffModel = buffModel;
+                    modba.Enact(target, skillModel, targetSinAction?._currentBattleAction, __instance._currentBattleAction, actevent_OnSlotSelectedAsTarget, BATTLE_EVENT_TIMING.NONE);
+                    refreshState = true;
+                }
+            }
+        }
+
+        if (refreshState) UniquePatches.VisualUpdateForSpecial();
+    }
+
+	[HarmonyPatch(typeof(OneCoinLog), nameof(OneCoinLog.SetAfterLog_Parrying))]
+    [HarmonyPostfix]
+    public static void Postfix_OneCoinLog_SetAfterLog_Parrying(BattleActionModel actorAction, BattleActionModel opponentAction, ParryingStatus parryingStatus, OneCoinLog __instance)
+    {
+        // MTCustomScripts.Main.Logger.LogFatalError("Postfix_OneCoinLog_SetAfterLog_Parrying ran");
+        // MTCustomScripts.Main.Logger.LogFatalError($"Coin _isHead: {__instance._isHead}");
+        // MTCustomScripts.Main.Logger.LogFatalError($"Coin _coinLogIdx: {__instance._coinLogIdx}; _originCoinIdx: {__instance._originCoinIdx}; _realCoinIdx: {__instance._realCoinIdx}");
+        // SkillPowerData skillPowerData = __instance._oneSkillPowerData;
+        // MTCustomScripts.Main.Logger.LogFatalError($"SkillPowerData adderResultSkillPower: {skillPowerData.adderResultSkillPower}; finalValue: {skillPowerData.finalValue}; modifiedSkillPower: {skillPowerData.modifiedSkillPower}; resultValue: {skillPowerData.resultValue}; vanillaSkillPower: {skillPowerData.vanillaSkillPower}");
+        // CoinData coinData = skillPowerData.coinData;
+        // MTCustomScripts.Main.Logger.LogFatalError($"CoinData battleResult: {coinData.battleResult}");
+        // OneCoinResult selfCoin = coinData.oneCoinResult;
+        // OneCoinResult oppoCoin = coinData.opponentCoinResult;
+        // MTCustomScripts.Main.Logger.LogFatalError($"OneCoinResult-SELF accumulatedValue: {selfCoin.accumulatedValue}; addedResultScale: {selfCoin.addedResultScale}; afterDmg: {selfCoin.afterDmg}; beforeDmg: {selfCoin.beforeDmg}; idx: {selfCoin.idx}; operatorType: {selfCoin.operatorType}; prob: {selfCoin.prob}; scale: {selfCoin.scale};");
+        // MTCustomScripts.Main.Logger.LogFatalError($"OneCoinResult-OPPO accumulatedValue: {oppoCoin.accumulatedValue}; addedResultScale: {oppoCoin.addedResultScale}; afterDmg: {oppoCoin.afterDmg}; beforeDmg: {oppoCoin.beforeDmg}; idx: {oppoCoin.idx}; operatorType: {oppoCoin.operatorType}; prob: {oppoCoin.prob}; scale: {oppoCoin.scale};");
+
+        int actevent = MainClass.timingDict["AfterCoinParrying"];
+        BattleUnitModel unit = actorAction._model;
+
+        if (unit == null) return;
+
+        foreach (PassiveModel passiveModel in unit._passiveDetail.PassiveList)
+        {
+            if (!passiveModel.CheckActiveCondition()) continue;
+            long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+            if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+            foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+            {
+                if (modpa.activationTiming != actevent) continue;
+                modpa.modsa_passiveModel = passiveModel;
+                modpa.modsa_coinModel = __instance._coin;
+                modpa.Enact(unit, actorAction._skill, actorAction, opponentAction, actevent, BATTLE_EVENT_TIMING.NONE);
+            }
+        }
+
+        foreach(PassiveModel passiveModel in unit._passiveDetail.EgoPassiveList)
+        {
+            if (!passiveModel.CheckActiveCondition()) continue;
+            long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+            if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+            foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+            {
+                if (modpa.activationTiming != actevent) continue;
+                modpa.modsa_passiveModel = passiveModel;
+                modpa.modsa_coinModel = __instance._coin;
+                modpa.Enact(unit, actorAction._skill, actorAction, opponentAction, actevent, BATTLE_EVENT_TIMING.NONE);
+            }
+        }
+
+        foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+        {
+            long buffmodel_intlong = buffModel.Pointer.ToInt64();
+            if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+            foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+            {
+                if (modba.activationTiming != actevent) continue;
+                modba.modsa_buffModel = buffModel;
+                modba.modsa_coinModel = __instance._coin;
+                modba.Enact(unit, actorAction._skill, actorAction, opponentAction, actevent, BATTLE_EVENT_TIMING.NONE);
+            }
+        }
+
+        SkillModel skillModel = actorAction._skill;
+        if (skillModel != null)
+        {
+            long skillmodel_intlong = skillModel.Pointer.ToInt64();
+            if (SkillScriptInitPatch.modsaDict.ContainsKey(skillmodel_intlong))
+            {
+                foreach (ModularSA modsa in SkillScriptInitPatch.modsaDict[skillmodel_intlong].ToArray())
+                {
+                    if (modsa.activationTiming != actevent) continue;
+                    modsa.modsa_coinModel = __instance._coin;
+                    modsa.modsa_skillModel = skillModel;
+                    modsa.Enact(unit, skillModel, actorAction, opponentAction, actevent, BATTLE_EVENT_TIMING.NONE);
+                }
+            }
+        }
+    }
+
+	[HarmonyPatch(typeof(DanteAbilityManager), nameof(DanteAbilityManager.ActivateDanteAbility))]
+    [HarmonyPostfix]
+    public static void Postfix_DanteAbility_ActivateDanteAbility(SEPIRA level, int id)
+    {
+        // MTCustomScripts.Main.Logger.LogFatalError("DanteAbilityManager.ActivateDanteAbility");
+        // SEPIRA sepira = __instance._classInfo._sepira;
+        List<BattleUnitModel> unitList = SingletonBehavior<BattleObjectManager>.Instance.GetModelList();
+        int actevent = MainClass.timingDict["OnActivateDurante"];
+        List<BattleActionModel> bamList = Singleton<BattleActionModelManager>.Instance.GetActionList();
+        // MTCustomScripts.Main.Instance.durante_keyword = level;
+
+        bool refreshState = false;
+
+        foreach (BattleUnitModel unit in unitList)
+        {
+            foreach (PassiveModel passiveModel in unit._passiveDetail.PassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    // if (!MTCustomScripts.Main.Instance.duranteTriggerDict.ContainsKey(modpa.Pointer.ToInt64())) continue;
+                    if (modpa.activationTiming != actevent) continue;
+                    SEPIRA trigger = modpa.duranteKeyword_Trigger;
+                    if ((trigger != SEPIRA.NONE) && (trigger != level)) continue;
+                    modpa.duranteKeyword_Triggered = level;
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (PassiveModel passiveModel in unit._passiveDetail.EgoPassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    // if (!MTCustomScripts.Main.Instance.duranteTriggerDict.ContainsKey(modpa.Pointer.ToInt64())) continue;
+                    if (modpa.activationTiming != actevent) continue;
+                    SEPIRA trigger = modpa.duranteKeyword_Trigger;
+                    if ((trigger != SEPIRA.NONE) && (trigger != level)) continue;
+					modpa.duranteKeyword_Triggered = level;
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+            {
+                long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                {
+                    // if (!MTCustomScripts.Main.Instance.duranteTriggerDict.ContainsKey(modba.Pointer.ToInt64())) continue;
+                    if (modba.activationTiming != actevent) continue;
+                    SEPIRA trigger = modba.duranteKeyword_Trigger;
+                    if ((trigger != SEPIRA.NONE) && (trigger != level)) continue;
+					modba.duranteKeyword_Triggered = level;
+                    modba.modsa_buffModel = buffModel;
+                    modba.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+        
+        foreach(BattleActionModel bam in bamList)
+        {
+            SkillModel skill = bam.Skill;
+            if (skill == null) continue;
+            long intLong = skill.Pointer.ToInt64();
+            if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong))
+            {
+                foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong])
+                {
+                    // if (!MTCustomScripts.Main.Instance.duranteTriggerDict.ContainsKey(modsa.Pointer.ToInt64())) continue;
+                    if (modsa.activationTiming != actevent) continue;
+                    SEPIRA trigger = modsa.duranteKeyword_Trigger;
+                    if ((trigger != SEPIRA.NONE) && (trigger != level)) continue;
+					modsa.duranteKeyword_Triggered = level;
+                    modsa.Enact(bam._model, skill, bam, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+
+        if (refreshState) UniquePatches.VisualUpdateForSpecial();
+    }
+
+
+    [HarmonyPatch(typeof(DanteAbilityUIController), nameof(DanteAbilityUIController.AddActivatedDanteAbility))]
+    [HarmonyPostfix]
+    public static void Postfix_DanteAbilityUIController_AddActivatedDanteAbility(int abilityId, int activeTurns)
+    {
+        // MTCustomScripts.Main.Logger.LogFatalError($"DanteAbilityUIController.AddActivatedDanteAbility abilityId: {abilityId}");
+
+        List<BattleUnitModel> unitList = SingletonBehavior<BattleObjectManager>.Instance.GetModelList();
+        int actevent = MainClass.timingDict["AfterDuranteAnim"];
+        List<BattleActionModel> bamList = Singleton<BattleActionModelManager>.Instance.GetActionList();
+        SEPIRA sepira = GetDuranteKeywordIdForUI(abilityId);
+        // MTCustomScripts.Main.Instance.durante_keyword = sepira;
+
+        bool refreshState = false;
+
+        foreach (BattleUnitModel unit in unitList)
+        {
+            foreach (PassiveModel passiveModel in unit._passiveDetail.PassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    // if (!MTCustomScripts.Main.Instance.duranteTriggerDict.ContainsKey(modpa.Pointer.ToInt64())) continue;
+                    if (modpa.activationTiming != actevent) continue;
+                    SEPIRA trigger = modpa.duranteKeyword_Trigger;
+                    if ((trigger != SEPIRA.NONE) && (trigger != sepira)) continue;
+                    modpa.duranteKeyword_Triggered = sepira;
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (PassiveModel passiveModel in unit._passiveDetail.EgoPassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    // if (!MTCustomScripts.Main.Instance.duranteTriggerDict.ContainsKey(modpa.Pointer.ToInt64())) continue;
+                    if (modpa.activationTiming != actevent) continue;
+                    SEPIRA trigger = modpa.duranteKeyword_Trigger;
+                    if ((trigger != SEPIRA.NONE) && (trigger != sepira)) continue;
+					modpa.duranteKeyword_Triggered = sepira;
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+            {
+                long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                {
+                    // if (!MTCustomScripts.Main.Instance.duranteTriggerDict.ContainsKey(modba.Pointer.ToInt64())) continue;
+                    if (modba.activationTiming != actevent) continue;
+                    SEPIRA trigger = modba.duranteKeyword_Trigger;
+                    if ((trigger != SEPIRA.NONE) && (trigger != sepira)) continue;
+					modba.duranteKeyword_Triggered = sepira;
+                    modba.modsa_buffModel = buffModel;
+                    modba.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+        
+        foreach(BattleActionModel bam in bamList)
+        {
+            SkillModel skill = bam.Skill;
+            if (skill == null) continue;
+            long intLong = skill.Pointer.ToInt64();
+            if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong))
+            {
+                foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong])
+                {
+                    // if (!MTCustomScripts.Main.Instance.duranteTriggerDict.ContainsKey(modsa.Pointer.ToInt64())) continue;
+                    if (modsa.activationTiming != actevent) continue;
+                    SEPIRA trigger = modsa.duranteKeyword_Trigger;
+                    if ((trigger != SEPIRA.NONE) && (trigger != sepira)) continue;
+					modsa.duranteKeyword_Triggered = sepira;
+                    modsa.Enact(bam._model, skill, bam, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+
+        if (refreshState) UniquePatches.VisualUpdateForSpecial();
+    }
+
+    private static SEPIRA GetDuranteKeywordIdForUI(int abilityId)
+    {
+        return abilityId switch
+        {
+            90101 => SEPIRA.HOKMA,
+            80101 => SEPIRA.BINAH,
+            70101 => SEPIRA.CHESED,
+            60101 => SEPIRA.GEBURA,
+            50101 => SEPIRA.TIPHERETH,
+            10101 => SEPIRA.MALKUTH,
+            _ => SEPIRA.NONE
+        };
+    }
+
+	[HarmonyPatch(typeof(NewOperationController), nameof(NewOperationController.ShowSkillInfoByOperation))]
+    [HarmonyPostfix]
+    public static void Postfix_NewOperationController_ShowSkillInfoByOperation(SinActionModel sinAction, UnitSinModel unitsin)
+    {
+        // MTCustomScripts.Main.Logger.LogFatalError($"Postfix_NewOperationController_ShowSkillInfoByOperation");
+        // MTCustomScripts.Main.currentSinActionModelPlayer = sinAction;
+        BattleUnitModel unit = sinAction._unitModel;
+        int actevent = MainClass.timingDict["OnDashboardSkillHover"];
+
+        bool refreshState = false;
+
+        if (unit != null)
+        {
+            foreach (PassiveModel passiveModel in unit._passiveDetail.PassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    if (modpa.activationTiming != actevent) continue;
+                    modpa.lastSinSlotIndex = sinAction.GetSlotIndex();
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(unit, sinAction?._currentBattleAction?._skill, sinAction?._currentBattleAction, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (PassiveModel passiveModel in unit._passiveDetail.EgoPassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+                    if (modpa.activationTiming != actevent) continue;
+					modpa.lastSinSlotIndex = sinAction.GetSlotIndex();
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(unit, sinAction?._currentBattleAction?._skill, sinAction?._currentBattleAction, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+
+            foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+            {
+                long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                {
+                    if (modba.activationTiming != actevent) continue;
+					modba.lastSinSlotIndex = sinAction.GetSlotIndex();
+                    modba.modsa_buffModel = buffModel;
+                    modba.Enact(unit, sinAction?._currentBattleAction?._skill, sinAction?._currentBattleAction, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+
+        SkillModel skill = sinAction?._currentBattleAction?.Skill;
+        if (skill != null)
+        {
+            long intLong = skill.Pointer.ToInt64();
+            if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong))
+            {
+                foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong])
+                {
+                    if (modsa.activationTiming != actevent) continue;
+					modsa.lastSinSlotIndex = sinAction.GetSlotIndex();
+                    modsa.Enact(unit, skill, sinAction?._currentBattleAction, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+
+        if (refreshState) UniquePatches.VisualUpdateForSpecial();
+    }
+    // SingletonBehavior<BattleUIRoot>.Instance.ShowExpectedSkillInfoByOverAction(abActionSlot.currentSelectSin, abActionSlot);
+
+    [HarmonyPatch(typeof(BattleUIRoot), nameof(BattleUIRoot.ShowExpectedSkillInfoByOverAction))]
+    [HarmonyPostfix]
+    public static void Postfix_BattleUIRoot_ShowExpectedSkillInfoByOverAction(UnitSinModel sin, SinActionModel targetSinAction, BattleUIRoot __instance)
+    {
+        // MTCustomScripts.Main.Logger.LogFatalError($"Postfix_BattleUIRoot_ShowExpectedSkillInfoByOverAction");
+
+        SinActionModel targeterSAM = sin?._currentAction?._sinAction;
+
+        bool refreshState = false;
+
+        if (targeterSAM != null)
+        {
+            int actevent = MainClass.timingDict["OnSlotHoverTarget"];
+            BattleUnitModel unit = targeterSAM._unitModel;
+            if (unit != null)
+            {
+                foreach (PassiveModel passiveModel in unit._passiveDetail.PassiveList)
+                {
+                    if (!passiveModel.CheckActiveCondition()) continue;
+                    long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                    if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                    foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                    {
+                        if (modpa.activationTiming != actevent) continue;
+                        modpa.lastSinSlotIndex = targeterSAM.GetSlotIndex();
+                        modpa.modsa_passiveModel = passiveModel;
+                        modpa.Enact(unit, targeterSAM?._currentBattleAction?._skill, targeterSAM?._currentBattleAction, targetSinAction?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                        refreshState = true;
+                    }
+                }
+
+                foreach (PassiveModel passiveModel in unit._passiveDetail.EgoPassiveList)
+                {
+                    if (!passiveModel.CheckActiveCondition()) continue;
+                    long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                    if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                    foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                    {
+                        if (modpa.activationTiming != actevent) continue;
+						modpa.lastSinSlotIndex = targeterSAM.GetSlotIndex();
+                        modpa.modsa_passiveModel = passiveModel;
+                        modpa.Enact(unit, targeterSAM?._currentBattleAction?._skill, targeterSAM?._currentBattleAction, targetSinAction?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                        refreshState = true;
+                    }
+                }
+
+                foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+                {
+                    long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                    if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                    foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                    {
+                        if (modba.activationTiming != actevent) continue;
+						modba.lastSinSlotIndex = targeterSAM.GetSlotIndex();
+                        modba.modsa_buffModel = buffModel;
+                        modba.Enact(unit, targeterSAM?._currentBattleAction?._skill, targeterSAM?._currentBattleAction, targetSinAction?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                        refreshState = true;
+                    }
+                }
+            }
+            
+            SkillModel skill = targeterSAM?._currentBattleAction?.Skill;
+            if (skill != null)
+            {
+                long intLong = skill.Pointer.ToInt64();
+                if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong))
+                {
+                    foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong])
+                    {
+                        if (modsa.activationTiming != actevent) continue;
+						modsa.lastSinSlotIndex = targeterSAM.GetSlotIndex();
+                        modsa.Enact(unit, skill, targeterSAM?._currentBattleAction, targetSinAction?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                        refreshState = true;
+                    }
+                }
+            }
+        }
+
+        if (targetSinAction != null)
+        {
+            int actevent = MainClass.timingDict["OnSlotHoveredBy"];
+            BattleUnitModel unit = targetSinAction._unitModel;
+            if (unit != null)
+            {
+                foreach (PassiveModel passiveModel in unit._passiveDetail.PassiveList)
+                {
+                    if (!passiveModel.CheckActiveCondition()) continue;
+                    long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                    if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                    foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                    {
+                        if (modpa.activationTiming != actevent) continue;
+                        
+                        modpa.modsa_passiveModel = passiveModel;
+                        modpa.Enact(unit, targetSinAction?._currentBattleAction?._skill, targetSinAction?._currentBattleAction, targeterSAM?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                        refreshState = true;
+                    }
+                }
+
+                foreach (PassiveModel passiveModel in unit._passiveDetail.EgoPassiveList)
+                {
+                    if (!passiveModel.CheckActiveCondition()) continue;
+                    long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                    if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                    foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                    {
+                        if (modpa.activationTiming != actevent) continue;
+
+                        modpa.modsa_passiveModel = passiveModel;
+                        modpa.Enact(unit, targetSinAction?._currentBattleAction?._skill, targetSinAction?._currentBattleAction, targeterSAM?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                        refreshState = true;
+                    }
+                }
+
+                foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+                {
+                    long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                    if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                    foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                    {
+                        if (modba.activationTiming != actevent) continue;
+
+                        modba.modsa_buffModel = buffModel;
+                        modba.Enact(unit, targetSinAction?._currentBattleAction?._skill, targetSinAction?._currentBattleAction, targeterSAM?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                        refreshState = true;
+                    }
+                }
+            }
+            
+            SkillModel skill = targetSinAction?._currentBattleAction?.Skill;
+            if (skill != null)
+            {
+                long intLong = skill.Pointer.ToInt64();
+                if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong))
+                {
+                    foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong])
+                    {
+                        if (modsa.activationTiming != actevent) continue;
+
+                        modsa.Enact(unit, skill, targetSinAction?._currentBattleAction, targeterSAM?._currentBattleAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                        refreshState = true;
+                    }
+                }
+            }
+        }
+
+        if (refreshState) UniquePatches.VisualUpdateForSpecial();
+    }
+
+	public static bool _TIMING_OpenInfo_RunOriginMethod = true;
+
+	[HarmonyPatch(typeof(BattleUnitUIManager), nameof(BattleUnitUIManager.OpenInformation))]
+    [HarmonyPrefix]
+    public static bool Prefix_BattleUnitUIManager_OpenInformation(bool isTutorial, BattleUnitUIManager __instance)
+    {
+        _TIMING_OpenInfo_RunOriginMethod = true;
+        int actevent = MainClass.timingDict["OpenInfo"];
+        BattleUnitModel unit = __instance._model;
+        if (unit == null) return true;
+
+        bool refreshState = false;
+
+        foreach (PassiveModel passiveModel in unit._passiveDetail.PassiveList)
+        {
+            if (!passiveModel.CheckActiveCondition()) continue;
+            long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+            if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+            foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+            {
+                modpa.modsa_passiveModel = passiveModel;
+                modpa.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                refreshState = true;
+            }
+        }
+
+        foreach (PassiveModel passiveModel in unit._passiveDetail.EgoPassiveList)
+        {
+            if (!passiveModel.CheckActiveCondition()) continue;
+            long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+            if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+            foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+            {
+                modpa.modsa_passiveModel = passiveModel;
+                modpa.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                refreshState = true;
+            }
+        }
+
+        foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+        {
+            long buffmodel_intlong = buffModel.Pointer.ToInt64();
+            if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+            foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+            {
+                modba.modsa_buffModel = buffModel;
+                modba.Enact(unit, null, null, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                refreshState = true;
+            }
+        }
+
+        List<BattleActionModel> bamList = Singleton<BattleActionModelManager>.Instance.GetActionList();        
+        foreach(BattleActionModel bam in bamList)
+        {
+            if (bam._model == null) continue;
+            if (bam._model._instanceID != unit._instanceID) continue;
+            SkillModel skill = bam.Skill;
+            if (skill == null) continue;
+            long intLong = skill.Pointer.ToInt64();
+            if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong))
+            {
+                foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong])
+                {
+                    modsa.Enact(bam._model, skill, bam, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                    refreshState = true;
+                }
+            }
+        }
+
+        if (refreshState) UniquePatches.VisualUpdateForSpecial();
+        
+        return _TIMING_OpenInfo_RunOriginMethod;
+    }
+
+	[HarmonyPatch(typeof(BattleLog_Parrying), nameof(BattleLog_Parrying.SetAfterLog), new Type[]{typeof(BattleActionModel), typeof(BattleActionModel), typeof(ParryingStatus)})]
+	[HarmonyPostfix]
+	public static void Postfix_BattleLog_Parrying_SetAfterLog(BattleActionModel actorAction, BattleActionModel opponentAction, ParryingStatus parryingStatus, BattleLog_Parrying __instance)
+	{
+		// MTCustomScripts.Main.Logger.LogFatalError($"[BATTLELOG_SetAfterLog] actor Result: {__instance.GetAllCoinTotalResult(actorAction._model._instanceID)}; opponent Result: {__instance.GetAllCoinTotalResult(opponentAction._model._instanceID)}");
+        //Runs after AfterDuelClash from Modular
+
+        // MTCustomScripts.Main.currentBattleLog_Parrying = __instance;
+
+		int actevent = MainClass.timingDict["AfterDuelClashLog"];
+
+		BattleUnitModel actorUnit = actorAction._model;
+        BattleUnitModel opponentUnit = opponentAction._model;
+
+        if (actorUnit != null)
+        {
+            foreach (PassiveModel passiveModel in actorUnit._passiveDetail.PassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+					modpa.modsa_battleLogParrying = __instance;
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(actorUnit, actorAction._skill, actorAction, opponentAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                }
+            }
+
+            foreach (PassiveModel passiveModel in actorUnit._passiveDetail.EgoPassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+					modpa.modsa_battleLogParrying = __instance;
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(actorUnit, actorAction._skill, actorAction, opponentAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                }
+            }
+
+            foreach (BuffModel buffModel in actorUnit._buffDetail.GetActivatedBuffModelAll())
+            {
+                long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                {
+					modba.modsa_battleLogParrying = __instance;
+                    modba.modsa_buffModel = buffModel;
+                    modba.Enact(actorUnit, actorAction._skill, actorAction, opponentAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                }
+            }
+        }
+
+        if (opponentUnit != null)
+        {
+            foreach (PassiveModel passiveModel in opponentUnit._passiveDetail.PassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+					modpa.modsa_battleLogParrying = __instance;
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(opponentUnit, opponentAction._skill, opponentAction, actorAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                }
+            }
+
+            foreach (PassiveModel passiveModel in opponentUnit._passiveDetail.EgoPassiveList)
+            {
+                if (!passiveModel.CheckActiveCondition()) continue;
+                long passiveModel_intlong = passiveModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modpaDict.ContainsKey(passiveModel_intlong)) continue;
+
+                foreach (ModularSA modpa in SkillScriptInitPatch.modpaDict[passiveModel_intlong])
+                {
+					modpa.modsa_battleLogParrying = __instance;
+                    modpa.modsa_passiveModel = passiveModel;
+                    modpa.Enact(opponentUnit, opponentAction._skill, opponentAction, actorAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                }
+            }
+
+            foreach (BuffModel buffModel in opponentUnit._buffDetail.GetActivatedBuffModelAll())
+            {
+                long buffmodel_intlong = buffModel.Pointer.ToInt64();
+                if (!SkillScriptInitPatch.modbaDict.ContainsKey(buffmodel_intlong)) continue;
+
+                foreach (ModularSA modba in SkillScriptInitPatch.modbaDict[buffmodel_intlong])
+                {
+					modba.modsa_battleLogParrying = __instance;
+                    modba.modsa_buffModel = buffModel;
+                    modba.Enact(opponentUnit, opponentAction._skill, opponentAction, actorAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                }
+            }
+        }
+
+        SkillModel actorSkill = actorAction._skill;
+        if (actorSkill != null)
+        {
+            long intLong2 = actorSkill.Pointer.ToInt64();
+            if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong2))
+            {
+                foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong2])
+                {
+					modsa.modsa_battleLogParrying = __instance;
+                    modsa.Enact(actorUnit, actorSkill, actorAction, opponentAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+                }
+            }
+        }
+
+        SkillModel opponentSkill = opponentAction._skill;
+        if (opponentSkill == null) return;
+        long intLong = opponentSkill.Pointer.ToInt64();
+        if (SkillScriptInitPatch.modsaDict.ContainsKey(intLong))
+        {
+            foreach(ModularSA modsa in SkillScriptInitPatch.modsaDict[intLong])
+            {
+				modsa.modsa_battleLogParrying = __instance;
+                modsa.Enact(opponentUnit, opponentSkill, opponentAction, actorAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+            }
+        }
+	}
 }

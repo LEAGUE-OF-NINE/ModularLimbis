@@ -127,7 +127,20 @@ public class MainClass : BasePlugin
 			"CanFreeRedirectOther",
 			"ActionWheel",
 			"StartBattleOnDashboard",
-			"AfterAnyUnitGetBuf"
+			"AfterAnyUnitGetBuf",
+			"WaitCommand",
+			"AfterCoinParrying",
+			"AfterDuelClashLog",
+			"OnDeselectSin",
+			"OnDeselectSinGlobal",
+			"OnSlotSelectsTarget",
+			"OnSlotSelectedAsTarget",
+			"OnActivateDurante",
+			"AfterDuranteAnim",
+			"OnDashboardSkillHover",
+			"OnSlotHoverTarget",
+			"OnSlotHoveredBy",
+			"OpenInfo"
 		];
 		//timingStringList.Add("ChangeSinBuffDamage");
 
@@ -326,6 +339,13 @@ public class MainClass : BasePlugin
 		consequenceDict["gatesp"] = new ConsequenceGateSP();
 		consequenceDict["effectability"] = new ConsequenceEffectAbility();
 		consequenceDict["playvfx"] = new ConsequencePlayVFX();
+		consequenceDict["changehp"] = new ConsequenceChangeHp();
+		consequenceDict["setmaintarget"] = new ConsequenceSetMainTarget();
+		consequenceDict["setworldpos"] = new ConsequenceSetWorldPosition();
+		consequenceDict["setspeed"] = new ConsequenceSetSpeed();
+		consequenceDict["setspeedlimit"] = new ConsequenceSetSpeedLimit();
+		consequenceDict["allowopeninfo"] = new ConsequenceAllowOpenInfo();
+		consequenceDict["removeallactions"] = new ConsequenceRemoveAllActions();
 		// legacy consequences
 		consequenceDict["mpdmg"] = new ConsequenceMpDmg();
 		consequenceDict["buf"] = new ConsequenceBuf();
@@ -496,6 +516,13 @@ public class MainClass : BasePlugin
 		acquirerDict["isactionable"] = new AcquirerIsActionable();
 		acquirerDict["buffkeywordtoint"] = new AcquirerBufKeywordToInt();
 		acquirerDict["iscrit"] = new AcquirerIsCrit();
+		acquirerDict["getworldpos"] = new AcquirerGetWorldPosition();
+		acquirerDict["gettimingid"] = new AcquirerGetTimingID();
+		acquirerDict["hasskilleffect"] = new AcquirerHasSkillEffect();
+		acquirerDict["getmang"] = new AcquirerGetMang();
+		acquirerDict["getexpectedskillpower"] = new AcquirerGetExpectedSkillPower();
+		acquirerDict["getsepiralevel"] = new AcquirerGetSepiraLevel();
+		acquirerDict["getparryingclashpower"] = new AcquirerGetParryingClashPower();
 
 		
 		// MObj Getters
@@ -521,6 +548,9 @@ public class MainClass : BasePlugin
 		luaFunctionDict["getappearanceid"] = new ModularSkillScripts.LuaFunction.LuaFunctionGetAppearanceID();
 		luaFunctionDict["listbreakvalues"] = new ModularSkillScripts.LuaFunction.LuaFunctionListBreakSectionValue();
 		luaFunctionDict["gethighestresonance"] = new LuaFunction.LuaFunctionGetHighestResonance();
+		luaFunctionDict["listrelatedkeywords"] = new LuaFunction.LuaFunctionListRelatedKeywords();
+		luaFunctionDict["listskillkeywords"] = new LuaFunction.LuaFunctionListSkillKeywordList();
+		luaFunctionDict["getbufflocaledata"] = new LuaFunction.LuaFunctionGetBuffLocaleData();
 	}
 
 	public static System.Collections.Generic.List<BattleUnitModel> ShuffleUnits(
