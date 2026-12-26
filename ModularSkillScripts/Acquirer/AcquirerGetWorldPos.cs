@@ -2,7 +2,7 @@ using ModularSkillScripts;
 using System;
 using DG.Tweening;
 
-namespace MTCustomScripts.Acquirer;
+namespace ModularSkillScripts.Acquirer;
 
 public class AcquirerGetWorldPosition : IModularAcquirer
 {
