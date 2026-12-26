@@ -588,17 +588,18 @@ public class SkillScriptInitPatch
 		//		modpa.Enact(__instance._owner, null, null, null, actevent, timing);
 		//	}
 		//}
-		SimpleEnactPassive(__instance._owner, null, null, null, "RoundStart", timing, __instance);
+		
+		BattleUnitModel unit = __instance._owner;
+		SimpleEnactPassive(unit, null, null, null, "RoundStart", timing, __instance);
 		int actevent = MainClass.timingDict["RoundStart"];
-		foreach (SinActionModel sinAction in __instance._owner.GetSinActionList())
-		{
+		foreach (SinActionModel sinAction in unit.GetSinActionList().CopyList()) {
 			foreach (UnitSinModel sinModel in sinAction.currentSinList)
 			{
 				SkillModel skillModel = sinModel.GetSkill();
 				if (skillModel == null) continue;
 				foreach (ModularSA modsa in GetAllModsaFromSkillModel(skillModel)) {
 					if (modsa.activationTiming != actevent) continue;
-					modsa.Enact(__instance._owner, skillModel, sinModel.GetBattleActionModel(), null, actevent, timing);
+					modsa.Enact(unit, skillModel, sinModel.GetBattleActionModel(), null, actevent, timing);
 				}
 			}
 		}
@@ -732,7 +733,10 @@ public class CoroutineRunner : UnityEngine.MonoBehaviour
 		int actevent = MainClass.timingDict["StartBattleOnDashboard"];
 		BattleUnitModel unit = __instance;
 		
-		foreach (SinActionModel sinAction in unit.GetSinActionList()) {
+		// UnitModel.GetSinActionList gets the action list by reference from
+		// what I assume to be unit._actionSlotDetail._sinActionList
+		// Therefore, we must copy it.
+		foreach (SinActionModel sinAction in unit.GetSinActionList().CopyList()) {
 			foreach (UnitSinModel sinModel in sinAction.currentSinList) {
 				if (sinModel == null) continue;
 				SkillModel skill = sinModel.GetSkill();
@@ -2642,6 +2646,14 @@ public class CoroutineRunner : UnityEngine.MonoBehaviour
 		int actevent = MainClass.timingDict["DuelClash"];
 		BattleUnitModel unit = ownerAction._model;
 		
+		foreach (BuffModel buf in unit.GetActivatedBuffModels()) {
+			foreach (ModularSA modsa in GetAllModbaFromBuffModel(buf)) {
+				if (modsa.activationTiming != actevent) continue;
+				modsa.modsa_buffModel = buf;
+				modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+			}
+		}
+		
 		foreach (ModularSA modsa in GetAllModsaFromSkillModel(__instance)) {
 			if (modsa.activationTiming != actevent) continue;
 			modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
@@ -2691,11 +2703,20 @@ public class CoroutineRunner : UnityEngine.MonoBehaviour
 			PARRYING_RESULT.WIN => 1,
 			_ => 0
 		};
+		
+		foreach (BuffModel buf in unit.GetActivatedBuffModels()) {
+			foreach (ModularSA modsa in GetAllModbaFromBuffModel(buf)) {
+				if (modsa.activationTiming != actevent) continue;
+				modsa.modsa_buffModel = buf;
+				modsa.valueList[9] = parry_result;
+				modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, timing);
+			}
+		}
 
 		foreach (ModularSA modsa in GetAllModsaFromSkillModel(__instance)) {
 			if (modsa.activationTiming != actevent) continue;
 			modsa.valueList[9] = parry_result;
-			modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+			modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, timing);
 		}
 		
 		foreach (PassiveModel passiveModel in unit._passiveDetail._passivelist.CopyList()) {
@@ -2703,7 +2724,7 @@ public class CoroutineRunner : UnityEngine.MonoBehaviour
 				if (modsa.activationTiming != actevent) continue;
 				modsa.valueList[9] = parry_result;
 				modsa.modsa_passiveModel = passiveModel;
-				modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, timing);
 			}
 		}
 		foreach (EgoPassiveModel passiveModel in unit._passiveDetail._egoPassiveList.CopyList()) {
@@ -2711,7 +2732,7 @@ public class CoroutineRunner : UnityEngine.MonoBehaviour
 				if (modsa.activationTiming != actevent) continue;
 				modsa.valueList[9] = parry_result;
 				modsa.modsa_passiveModel = passiveModel;
-				modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, timing);
 			}
 		}
 		SupportPasPatch.SupportPassiveInit(modpaDict);
@@ -2720,7 +2741,7 @@ public class CoroutineRunner : UnityEngine.MonoBehaviour
 				if (modsa.activationTiming != actevent) continue;
 				modsa.valueList[9] = parry_result;
 				supportPassive._script._owner = unit;
-				modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				modsa.Enact(unit, __instance, ownerAction, oppoAction, actevent, timing);
 			}
 		}
 	}

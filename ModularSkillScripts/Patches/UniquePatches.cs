@@ -38,6 +38,7 @@ public class UniquePatches
 		if (!unit.IsActionable()) return true;
 		int actevent = MainClass.timingDict["SpecialAction"];
 		bool success = false;
+		bool refreshVisual = false;
 		
 		UnitSinModel sinModel = sinAction.currentSelectSin;
 		BattleActionModel action = null;
@@ -52,9 +53,15 @@ public class UniquePatches
 			foreach (ModularSA modsa in SkillScriptInitPatch.GetAllModbaFromBuffModel(buf)) {
 				if (modsa.activationTiming != actevent) continue;
 				if (!Input.GetKeyInt(modsa.SpecialKey)) continue;
-				success = true;
 				modsa.modsa_buffModel = buf;
-				modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				if (modsa.modsa_luaState != null) {
+					success = true;
+					modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				} else {
+					success = true;
+					refreshVisual = true;
+					modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				}
 			}
 		}
 		
@@ -62,8 +69,14 @@ public class UniquePatches
 			foreach (ModularSA modsa in SkillScriptInitPatch.GetAllModsaFromSkillModel(skill)) {
 				if (modsa.activationTiming != actevent) continue;
 				if (!Input.GetKeyInt(modsa.SpecialKey)) continue;
-				success = true;
-				modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				if (modsa.modsa_luaState != null) {
+					success = true;
+					modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				} else {
+					success = true;
+					refreshVisual = true;
+					modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				}
 			}
 		}
 		
@@ -71,36 +84,47 @@ public class UniquePatches
 			foreach (ModularSA modsa in SkillScriptInitPatch.GetAllModpaFromPasmodel(pasmodel)) {
 				if (modsa.activationTiming != actevent) continue;
 				if (!Input.GetKeyInt(modsa.SpecialKey)) continue;
-				success = true;
 				modsa.modsa_passiveModel = pasmodel;
-				modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				if (modsa.modsa_luaState != null) {
+					success = true;
+					modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				} else {
+					success = true;
+					refreshVisual = true;
+					modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				}
 			}
 		}
 		foreach (EgoPassiveModel pasmodel in unit._passiveDetail._egoPassiveList.CopyList()) {
 			foreach (ModularSA modsa in SkillScriptInitPatch.GetAllModpaFromPasmodel(pasmodel, false)) {
 				if (modsa.activationTiming != actevent) continue;
 				if (!Input.GetKeyInt(modsa.SpecialKey)) continue;
-				success = true;
 				modsa.modsa_passiveModel = pasmodel;
-				modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				if (modsa.modsa_luaState != null) {
+					success = true;
+					modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				} else {
+					success = true;
+					refreshVisual = true;
+					modsa.Enact(unit, skill, action, null, actevent, BATTLE_EVENT_TIMING.ALL_TIMING);
+				}
 			}
 		}
 
-		if (success) VisualUpdateForSpecial();
+		if (refreshVisual) VisualUpdateForSpecial();
 		return success;
 	}
 
 	public static void VisualUpdateForSpecial()
 	{
 		BattleObjectManager objManager = SingletonBehavior<BattleObjectManager>.Instance;
-		objManager.UpdatePassiveState();
-		objManager.OnRoundStart_View_AfterChoice();
+		//objManager.UpdatePassiveState();
+		//objManager.OnRoundStart_View_AfterChoice();
 		objManager.UpdateViewState(false, false);
 
-		foreach (BattleUnitView unitView in objManager.GetAliveViewList())
-		{
-			unitView.RefreshAppearanceRenderer(true);
-		}
+		//foreach (BattleUnitView unitView in objManager.GetAliveViewList()) {
+		//	unitView.RefreshAppearanceRenderer(true);
+		//}
 	}
 	
 	public static bool RunDefenseCycle(bool equiped, SinActionModel sinAction)

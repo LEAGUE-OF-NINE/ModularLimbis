@@ -325,6 +325,7 @@ public class MainClass : BasePlugin
 		consequenceDict["worldposition"] = new ConsequenceSetPosition();
 		consequenceDict["gatesp"] = new ConsequenceGateSP();
 		consequenceDict["effectability"] = new ConsequenceEffectAbility();
+		consequenceDict["playvfx"] = new ConsequencePlayVFX();
 		// legacy consequences
 		consequenceDict["mpdmg"] = new ConsequenceMpDmg();
 		consequenceDict["buf"] = new ConsequenceBuf();
@@ -444,6 +445,7 @@ public class MainClass : BasePlugin
 		acquirerDict["othermodsavalue"] = new AcquirerOtherModsaValue();
 		acquirerDict["skillviewer"] = new AcquirerSkillViewer();
 		acquirerDict["hasequippedfacade"] = new AcquirerHasEquippedFacade();
+
 
 		// legacy acquirers
 		acquirerDict["hpcheck"] = new AcquirerHpCheck();
@@ -684,7 +686,7 @@ public class MainClass : BasePlugin
 	public static bool logEnabled = false; // for useless logs
 
 	public const string NAME = "ModularSkillScripts";
-	public const string VERSION = "5.4.6";
+	public const string VERSION = "5.4.9";
 	public const string AUTHOR = "GlitchGames";
 	public const string GUID = $"{AUTHOR}.{NAME}";
 
