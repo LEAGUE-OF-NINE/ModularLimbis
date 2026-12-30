@@ -19,7 +19,7 @@ public class ConsequenceDashboardEffect : IModularConsequence
 
 		foreach (BattleUnitModel unit in targets)
 		{
-			var sinActionSlot = SingletonBehavior<BattleUIRoot>.Instance.NewOperationController.GetSinActionSlot(unit.GetSinActionList()[slotNum]);
+			var sinActionSlot = (slotNum == -1) ? SingletonBehavior<BattleUIRoot>.Instance.NewOperationController.GetSinActionSlot(unit.GetSinActionList()[modular.lastSinSlotIndex]) : SingletonBehavior<BattleUIRoot>.Instance.NewOperationController.GetSinActionSlot(unit.GetSinActionList()[slotNum]);
 			switch (topSlot)
 			{
 				case true:
