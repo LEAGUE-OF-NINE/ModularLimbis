@@ -1,6 +1,5 @@
 using ModularSkillScripts;
 using System;
-using MTCustomScripts;
 
 namespace ModularSkillScripts.Consequence;
 
