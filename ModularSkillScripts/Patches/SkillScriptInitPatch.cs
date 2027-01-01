@@ -4647,6 +4647,16 @@ public class CoroutineRunner : UnityEngine.MonoBehaviour
 				modsa.Enact(unit, skill, action, null, actevent, timing);
 			}
 		}
+		foreach (BuffModel buffModel in unit._buffDetail.GetActivatedBuffModelAll())
+		{
+			foreach (ModularSA modba in GetAllModbaFromBuffModel(buffModel))
+			{
+				if (modba.activationTiming != actevent) continue;
+				modba.valueList[9] = valuevalue;
+				modba.modsa_buffModel = buffModel;
+				modba.Enact(unit, skill, action, null, actevent, timing);
+			}
+		}
 
 		__result = null;
 		return false;

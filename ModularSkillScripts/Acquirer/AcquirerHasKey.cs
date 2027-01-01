@@ -1,4 +1,5 @@
 using System.Linq;
+using Il2CppSystem;
 using Il2CppSystem.Collections.Generic;
 
 namespace ModularSkillScripts.Acquirer;
@@ -9,15 +10,16 @@ public class AcquirerHasKey : IModularAcquirer
 	{
 		List<BattleUnitModel> modelList = modular.GetTargetModelList(circles[0]);
 		if (modelList.Count < 1) return -1;
-		
+
 		bool operator_OR = circles[1] == "OR";
 
 		int total = 0;
-		foreach (BattleUnitModel unit in modelList) {
+		foreach (BattleUnitModel unit in modelList)
+		{
 			if (unit == null) continue;
-			if (HasUnitKeywordOrAssociation(unit, operator_OR, circles.Skip(2).ToArray())) total += 1;
+			if (HasUnitKeywordOrAssociation(unit, operator_OR, [.. circles.Skip(2)])) total += 1;
 		}
-		
+
 		return total;
 	}
 
@@ -29,17 +31,19 @@ public class AcquirerHasKey : IModularAcquirer
 			if (part != null) targetModel = part.Abnormality;
 		}
 
-		var unitKeywordList = targetModel._unitDataModel._classInfo.unitKeywordList;
-		var associationList = targetModel._unitDataModel._classInfo.associationList;
+		List<UNIT_KEYWORD> unitKeywordList = targetModel.UnitKeywordList;
+		List<UNIT_KEYWORD> associationList = targetModel.AssociationList;
 
 		bool success = false;
-		for (int i = 0; i < keyword_s_array.Length; i++) {
-			string keyword_string = keyword_s_array[i];
-			success = unitKeywordList.Contains(keyword_string) || associationList.Contains(keyword_string);
-
-			if (operator_OR == success) break; // [IF Statement] Simplification
+		for (int i = 0; i < keyword_s_array.Length; i++)
+		{
+			if (Enum.TryParse(keyword_s_array[i], out UNIT_KEYWORD keyword))
+			{
+				success = unitKeywordList.Contains(keyword) || associationList.Contains(keyword);
+				if (operator_OR == success) break;
+			}
 		}
-		
+
 		return success;
 	}
 }

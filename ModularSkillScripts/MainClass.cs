@@ -326,6 +326,7 @@ public class MainClass : BasePlugin
 		consequenceDict["gatesp"] = new ConsequenceGateSP();
 		consequenceDict["effectability"] = new ConsequenceEffectAbility();
 		consequenceDict["playvfx"] = new ConsequencePlayVFX();
+		consequenceDict["addkeyword"] = new ConsequenceAddKeyword();
 		// legacy consequences
 		consequenceDict["mpdmg"] = new ConsequenceMpDmg();
 		consequenceDict["buf"] = new ConsequenceBuf();
