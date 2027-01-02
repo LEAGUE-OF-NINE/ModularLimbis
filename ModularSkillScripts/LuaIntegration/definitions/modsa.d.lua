@@ -135,6 +135,14 @@ function ModsaInterface:Heal(targetModel, giver, amount, healPacket) end
 ---@param sinType AttributeType (Can be null)
 function ModsaInterface:BonusDmg(targetModel, giver, amount, bonusDmgPacket, atkType, sinType) end
 
+--- Tremor Burst
+---@param targetModel UnitModel
+---@param giverOrNull UnitModel
+---@param vibrationExplosionPacket VibrationExplosionPacket
+---@param actionOrNull ActionModel (Can be null)
+---@param coinOrNull CoinModel (Can be null)
+function ModsaInterface:VibrationExplosion(targetModel, giverOrNull, vibrationExplosionPacket, actionOrNull, coinOrNull) end
+
 --- Creates and returns a default BufPacket.
 ---@return BufPacket
 ---@nodiscard
@@ -201,6 +209,17 @@ BonusDmgPacket = {}
 ---@alias HPModeHealType
 ---| "hp" (Default)
 ---| "mp"
+
+--- Stores information and settings for ModsaInterface.VibrationExplosion()
+---@class VibrationExplosionPacket
+---@field mode_source VibrationExplosionSource
+---@field times integer (Default = 1) activation times
+VibrationExplosionPacket = {}
+
+---@alias VibrationExplosionSource
+---| "skill" (Default)
+---| "passive"
+---| "coin"
 
 --- Information Packet specific to Modular's ChangeTakeDamage TIMING.
 ---@class PacketChangeTakeDamage
@@ -499,6 +518,50 @@ function DefType:PrintAllEnumValues() end
 ---@return boolean
 function DefType:IsEqualTo(other) end
 
+--- Can be instanced to store a SKILL_TYPE
+---@class SkillType
+SkillType = {}
+
+--- Creates a SkillType instance that internally stores a SKILL_TYPE enum by parsing a string.
+---@param s string
+---@return SkillType
+function SkillType.CreateFromString(s) end
+
+--- Creates a SkillType instance that internally stores a SKILL_TYPE enum by casting an int.
+---@param int integer
+---@return SkillType
+function SkillType.CreateFromInt(int) end
+
+--- Returns a string of the stored SKILL_TYPE
+---@return string
+function SkillType:ToString() end
+
+--- Returns an integer of the stored SKILL_TYPE enum value
+---@return integer
+function SkillType:ToInt() end
+
+--- Can be instanced to store a SHIELD_MANAGABLE_TYPE
+---@class ShieldManagableType
+ShieldManagableType = {}
+
+--- Creates a ShieldManagableType instance that internally stores a SHIELD_MANAGABLE_TYPE enum by parsing a string.
+---@param s string
+---@return ShieldManagableType
+function ShieldManagableType.CreateFromString(s) end
+
+--- Creates a ShieldManagableType instance that internally stores a SHIELD_MANAGABLE_TYPE enum by casting an int.
+---@param int integer
+---@return ShieldManagableType
+function ShieldManagableType.CreateFromInt(int) end
+
+--- Returns a string of the stored SHIELD_MANAGABLE_TYPE
+---@return string
+function ShieldManagableType:ToString() end
+
+--- Returns an integer of the stored SHIELD_MANAGABLE_TYPE enum value
+---@return integer
+function ShieldManagableType:ToInt() end
+
 --- Can be instanced to store a MOTION_DETAIL enum.
 ---@class MotionDetail
 MotionDetail = {}
@@ -750,6 +813,7 @@ function EventTiming:ToString() end
 
 ---@class UnitModel
 ---@field participateOrder integer Deployment Order
+---@field deadAllyCount integer Dead ally count
 UnitModel = {}
 
 --- Checks if internal BattleUnitModel reference is null.
@@ -991,6 +1055,38 @@ function UnitModel:AddPassive(passiveID, allow_duplicate) end
 ---@return boolean
 ---@nodiscard
 function UnitModel:HasPassive(passiveID) end
+
+---@return boolean
+---@nodiscard
+function UnitModel:IsLowMorale() end
+
+---@return boolean
+---@nodiscard
+function UnitModel:IsPanic() end
+
+--- Recover from Stagger
+---@param eventTiming EventTiming
+function UnitModel:RecoverAllBreak(eventTiming) end
+
+---@param value integer
+---@param isPermaShield boolean --Is permanent shield or not
+---@param abilitySourceType AbilitySourceType
+---@param eventTiming EventTiming
+---@param shieldManagableType ShieldManagableType
+function UnitModel:AddShield(value, isPermaShield, abilitySourceType, eventTiming, shieldManagableType) end
+
+---@param eventTiming EventTiming
+---@param value integer
+---@param attackerOrNull UnitModel (Can be null)
+function UnitModel:ReduceShield(eventTiming, value, attackerOrNull) end
+
+---@return integer
+---@nodiscard
+function UnitModel:GetPositiveBuffCount() end
+
+---@return integer
+---@nodiscard
+function UnitModel:GetNegativeBuffCount() end
 
 ---@class UnitDataModel
 ---@field unitAttributeList UnitAttribute[]
@@ -1283,6 +1379,7 @@ function TargetSinActionData.CreateNew(sinAction) end
 --- Internally Stores a vanilla SkillModel.
 ---@class SkillModel
 ---@field coinList CoinModel[]
+---@field skillData SkillDataModel
 SkillModel = {}
 
 --- Checks if internal SkillModel reference is null.
@@ -1351,6 +1448,11 @@ function SkillModel:RemoveCoinModelFromListByIndex(idx) end
 ---@param action ActionModel
 ---@param timing EventTiming
 function SkillModel:OnDiscarded(action, timing) end
+
+--- Internally stores a SkillDataModel
+---@class SkillDataModel
+---@field skillEgoType SkillType
+SkillDataModel = {}
 
 --- Internally Stores a vanilla CoinModel.
 ---@class CoinModel

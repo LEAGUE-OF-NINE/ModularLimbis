@@ -4,7 +4,6 @@ using BattleUI;
 using UnityEngine;
 using DG.Tweening;
 using System.Text.RegularExpressions;
-using MTCustomScripts;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace ModularSkillScripts.Consequence;

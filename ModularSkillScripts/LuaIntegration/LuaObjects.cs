@@ -317,6 +317,29 @@ public partial class ModsaInterface
 		}*/
 	}
 
+	[LuaMember("VibrationExplosion")]
+	public void VibrationExplosion(UnitModel targetModel, UnitModel giverOrNull, VibrationExplosionPacket vibrationExplosionPacket, ActionModel actionOrNull, LuaCoinModel coinOrNull)
+	{
+		BattleUnitModel targetModel_unit = targetModel.ref_unitModel;
+		string mode_source = vibrationExplosionPacket.mode_source;
+		int times = vibrationExplosionPacket.times;
+		for (int i = 0; i < times; i++)
+		{
+			switch (mode_source)
+			{
+				case "passive":
+					targetModel_unit.VibrationExplosion(ref_modsa.battleTiming, giverOrNull?.ref_unitModel, ref_modsa.dummyPassiveAbility, actionOrNull?.ref_action, coinOrNull?.ref_coin);
+					break;
+				case "coin":
+					targetModel_unit.VibrationExplosion(ref_modsa.battleTiming, giverOrNull?.ref_unitModel, ref_modsa.dummyCoinAbility, actionOrNull?.ref_action, coinOrNull?.ref_coin);
+					break;
+				default:
+					targetModel_unit.VibrationExplosion(ref_modsa.battleTiming, giverOrNull?.ref_unitModel, ref_modsa.dummySkillAbility, actionOrNull?.ref_action, coinOrNull?.ref_coin);
+					break;
+			}
+		}
+	}
+
 	[LuaMember("CreateBufPacket")]
 	public static BufPacket CreateBufPacket() => new();
 	[LuaMember("CreateHealPacket")]
@@ -418,6 +441,16 @@ public partial class BonusDmgPacket
 	[LuaMember("info_shieldDmg")]
 	public int info_shieldDmg = 0;
 	
+}
+
+[LuaObject]
+public partial class VibrationExplosionPacket
+{
+	[LuaMember("mode_source")]
+	public string mode_source = "skill";
+
+	[LuaMember("times")]
+	public int times = 1;
 }
 
 [LuaObject]
@@ -763,6 +796,32 @@ public partial class UnitModel
 
 	[LuaMember("HasPassive")]
 	public bool HasPassive(int passiveID) => ref_unitModel.HasPassive(passiveID);
+
+	[LuaMember("IsLowMorale")]
+	public bool IsLowMorale() => ref_unitModel.IsLowMorale();
+
+	[LuaMember("IsPanic")]
+	public bool IsPanic() => ref_unitModel.IsPanic();
+
+	[LuaMember("RecoverAllBreak")]
+	public void RecoverAllBreak(EventTiming eventTiming) => ref_unitModel.RecoverAllBreak(eventTiming.ref_timing);
+
+	[LuaMember("deadAllyCount")]
+	public int deadAllyCount => ref_unitModel.deadAllyCount;
+
+	[LuaMember("AddShield")]
+	public void AddShield(int value, bool isPermaShield, AbilitySourceType abilitySourceType, EventTiming eventTiming, ShieldManagableType shieldManagableType)
+	=> ref_unitModel.AddShield(value, isPermaShield, abilitySourceType.ref_abilitySrcType, eventTiming.ref_timing, shieldManagableType.ref_shieldManagableType);
+
+	[LuaMember("ReduceShield")]
+	public void ReduceShield(EventTiming eventTiming, int value, UnitModel attackerOrNull)
+	=> ref_unitModel.ReduceShield(eventTiming.ref_timing, value, attackerOrNull?.ref_unitModel);
+
+	[LuaMember("GetPositiveBuffCount")]
+	public int GetPositiveBuffCount() => ref_unitModel.GetPositiveBuffCount();
+
+	[LuaMember("GetNegativeBuffCount")]
+	public int GetNegativeBuffCount() => ref_unitModel.GetNegativeBuffCount();
 }
 
 [LuaObject]
@@ -1448,6 +1507,72 @@ public partial class LuaDefType
 }
 
 [LuaObject]
+public partial class SkillType
+{
+	public SKILL_TYPE ref_skillType = SKILL_TYPE.NONE;
+	public SkillType(SKILL_TYPE x) => ref_skillType = x;
+
+	[LuaMember("CreateFromString")]
+	public static SkillType CreateFromString(string s) {
+		SkillType new_self = new(SKILL_TYPE.NONE);
+		if (Enum.TryParse(s, true, out SKILL_TYPE result)) {
+			new_self.ref_skillType = result;
+		}
+		return new_self;
+	}
+	
+	[LuaMember("CreateFromInt")]
+	public static SkillType CreateFromInt(int integ) {
+		return new SkillType(SKILL_TYPE.NONE) {
+			ref_skillType = (SKILL_TYPE)integ
+		};
+	}
+	
+	[LuaMember("ToString")]
+	public string KeywordToString() {
+		return ref_skillType.ToString();
+	}
+
+	[LuaMember("ToInt")]
+	public int KeywordToInt() {
+		return (int) ref_skillType;
+	}
+}
+
+[LuaObject]
+public partial class ShieldManagableType
+{
+	public SHIELD_MANAGABLE_TYPE ref_shieldManagableType = SHIELD_MANAGABLE_TYPE.NONE;
+	public ShieldManagableType(SHIELD_MANAGABLE_TYPE x) => ref_shieldManagableType = x;
+
+	[LuaMember("CreateFromString")]
+	public static ShieldManagableType CreateFromString(string s) {
+		ShieldManagableType new_self = new(SHIELD_MANAGABLE_TYPE.NONE);
+		if (Enum.TryParse(s, true, out SHIELD_MANAGABLE_TYPE result)) {
+			new_self.ref_shieldManagableType = result;
+		}
+		return new_self;
+	}
+	
+	[LuaMember("CreateFromInt")]
+	public static ShieldManagableType CreateFromInt(int integ) {
+		return new ShieldManagableType(SHIELD_MANAGABLE_TYPE.NONE) {
+			ref_shieldManagableType = (SHIELD_MANAGABLE_TYPE)integ
+		};
+	}
+	
+	[LuaMember("ToString")]
+	public string KeywordToString() {
+		return ref_shieldManagableType.ToString();
+	}
+
+	[LuaMember("ToInt")]
+	public int KeywordToInt() {
+		return (int) ref_shieldManagableType;
+	}
+}
+
+[LuaObject]
 public partial class LuaMotionDetail
 {
 	public MOTION_DETAIL ref_enum;
@@ -1998,6 +2123,25 @@ public partial class LuaSkillModel
 	[LuaMember("OnDiscarded")]
 	public void OnDiscarded(ActionModel action, EventTiming timing) {
 		ref_skill.OnDiscarded(action.ref_action, timing.ref_timing);
+	}
+
+	[LuaMember("skillData")]
+	public LuaSkillDataModel skillData => new(ref_skill.skillData);
+}
+
+[LuaObject]
+public partial class LuaSkillDataModel
+{
+	public SkillDataModel ref_skillData = null;
+	public LuaSkillDataModel(SkillDataModel x) => ref_skillData = x;
+
+	[LuaMember("IsNull")]
+	public bool IsNull() => ref_skillData == null;
+
+	[LuaMember("skillEgoType")]
+	public SkillType skillEgoType
+	{
+		get => new(ref_skillData.skillEgoType);
 	}
 }
 
